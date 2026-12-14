@@ -7,7 +7,7 @@ function categoryIcon(categoryName?: string) {
   if (key.includes('hack')) return Code2;
   if (key.includes('seminar')) return BookOpen;
   if (key.includes('coding')) return Terminal;
-  if (key.includes('study')) return Users;
+  if (key.includes('club') || key.includes('cultural') || key.includes('study')) return Users;
   if (key.includes('career')) return Briefcase;
   return Layers;
 }
@@ -52,7 +52,7 @@ export function EventCover({
         <path d="M60 8V112M8 60H112" stroke="currentColor" strokeWidth="0.9" />
       </svg>
       <div className="relative z-10 flex items-center justify-between text-xs text-[#E7C9A9]">
-        <span className="font-medium tracking-wide">{event.categoryName || 'Academic Event'}</span>
+        <span className="font-medium tracking-wide">{event.categoryName || 'Student Event'}</span>
         <Icon className="w-4 h-4 opacity-80" />
       </div>
       <div className="relative z-10 max-w-[90%]">

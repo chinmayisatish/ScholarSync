@@ -71,7 +71,7 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
     { label: 'Explore Events', to: '/student/events', icon: Compass },
     { label: 'My Registrations', to: '/student/registrations', icon: Ticket },
     { label: 'Event Calendar', to: '/student/calendar', icon: Calendar },
-    { label: 'Study Planner', to: '/student/planner', icon: CheckSquare },
+    { label: 'Event Planner', to: '/student/planner', icon: CheckSquare },
     { label: 'My Certificates', to: '/student/certificates', icon: Award },
     { label: 'Saved Events', to: '/student/saved', icon: Bookmark },
     { label: 'Notifications', to: '/student/notifications', icon: Bell, badge: unreadCount },
@@ -249,7 +249,7 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
                 type="search"
                 value={quickQuery}
                 onChange={(e) => setQuickQuery(e.target.value)}
-                placeholder={role === 'admin' ? 'Search events...' : 'Search academic events...'}
+                placeholder={role === 'admin' ? 'Search events...' : 'Search student events...'}
                 className="w-full rounded-lg border border-hairline bg-surface pl-9 pr-4 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-[#6B0F1A] focus:outline-none"
               />
             </form>

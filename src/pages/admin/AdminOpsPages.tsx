@@ -411,7 +411,7 @@ export function AdminReportsPage() {
 
   const exportPdf = () => {
     downloadAdminReportPdf(
-      'Academic Event Participation & Attendance Report',
+      'Student Event Participation & Attendance Report',
       `Generated ${new Date().toLocaleDateString('en-IN')} · Demonstration preview records`,
       [
         { label: 'Total Events', value: String(report.stats.totalEvents) },

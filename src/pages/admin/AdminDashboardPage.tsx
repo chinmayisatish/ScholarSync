@@ -56,7 +56,7 @@ export function AdminDashboardPage() {
         <div>
           <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-ink">Admin Dashboard</h1>
           <p className="mt-1 text-sm text-ink-secondary">
-            Real-time overview derived from demonstration academic records.
+            Real-time overview derived from demonstration student event records.
           </p>
         </div>
         <Link

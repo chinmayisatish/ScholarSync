@@ -114,7 +114,7 @@ export function ExploreEventsPage({ inPortal = false }: { inPortal?: boolean }) 
         <div>
           <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-ink">Explore Events</h1>
           <p className="mt-1.5 text-sm text-ink-secondary">
-            Discover workshops, hackathons, seminars, and academic opportunities.
+            Discover campus workshops, hackathons, seminars, cultural clubs, and student opportunities.
           </p>
         </div>
         <div className="flex items-center gap-1 rounded-lg border border-hairline bg-surface p-1 self-start">

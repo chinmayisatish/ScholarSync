@@ -61,7 +61,7 @@ export function PortalSelectionPage() {
             </div>
             <h2 className="mt-5 font-editorial text-2xl font-bold text-ink">Student Portal</h2>
             <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
-              Explore events, register and grow your academic journey.
+              Discover campus events, join clubs, and collect your passes.
             </p>
             <Link
               to="/login/student"
@@ -103,7 +103,7 @@ export function PortalSelectionPage() {
 }
 
 export function StudentLoginPage() {
-  const { setUser, signInDemoStudent } = useAuth();
+  const { setUser } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -134,20 +134,6 @@ export function StudentLoginPage() {
     }
   };
 
-  const handleDemo = async () => {
-    setError('');
-    setBusy(true);
-    try {
-      const u = await signInDemoStudent();
-      showToast(`Signed in to preview as ${u.fullName}.`, 'info');
-      navigate(redirectTo);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Demo preview unavailable.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <AuthBackdrop>
       <div className="w-full max-w-md rounded-2xl border border-hairline bg-surface p-7 sm:p-8 space-y-6 shadow-sm">
@@ -157,10 +143,6 @@ export function StudentLoginPage() {
           </div>
           <h1 className="mt-4 font-editorial text-3xl font-bold text-ink">Student Login</h1>
           <p className="mt-1 text-sm text-ink-secondary">Sign in to access your events, passes, and certificates.</p>
-        </div>
-
-        <div className="rounded-lg border border-[#E7C9A9] dark:border-[#61333A] bg-[#F9F0E5] dark:bg-[#361A1F] px-3.5 py-2.5 text-xs text-[#3E1F1F] dark:text-[#E7C9A9]">
-          Demo preview mode · Local workspace storage. Use the button below to explore immediately or register a new student account.
         </div>
 
         {error && (
@@ -219,23 +201,7 @@ export function StudentLoginPage() {
           </button>
         </form>
 
-        <div className="relative py-1">
-          <div className="border-t border-hairline" />
-          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface px-2 text-[11px] text-ink-muted">
-            or preview workspace
-          </span>
-        </div>
-
-        <button
-          type="button"
-          disabled={busy}
-          onClick={handleDemo}
-          className="w-full rounded-lg border border-[#6B0F1A]/40 dark:border-[#E7C9A9]/40 px-5 py-2.5 text-sm font-semibold text-[#6B0F1A] dark:text-[#E7C9A9] hover:bg-[#FAF0F1] dark:hover:bg-[#361A1F] transition-colors disabled:opacity-60"
-        >
-          Continue as Demo Student
-        </button>
-
-        <p className="text-center text-xs text-ink-secondary">
+        <p className="text-center text-xs text-ink-secondary pt-1">
           New to ScholarSync?{' '}
           <Link to="/register" className="font-semibold text-[#6B0F1A] dark:text-[#E7C9A9] hover:underline">
             Create Student Account
@@ -253,7 +219,7 @@ const DEPARTMENTS = [
   'Data Science',
   'Mechanical',
   'Civil Engineering',
-  'Academic Affairs',
+  'Student Affairs',
 ];
 
 export function StudentRegisterPage() {
@@ -312,7 +278,7 @@ export function StudentRegisterPage() {
       <div className="w-full max-w-xl rounded-2xl border border-hairline bg-surface p-7 sm:p-9 space-y-6 shadow-sm">
         <div className="text-center">
           <h1 className="font-editorial text-3xl font-bold text-ink">Student Registration</h1>
-          <p className="mt-1 text-sm text-ink-secondary">Create your academic profile to register for campus events.</p>
+          <p className="mt-1 text-sm text-ink-secondary">Create your student profile to register for campus events.</p>
         </div>
 
         {error && (
@@ -745,7 +711,7 @@ export function VerifyEmailPage() {
         </div>
         <h1 className="font-editorial text-3xl font-bold text-ink">Verify Your Email</h1>
         <p className="text-sm text-ink-secondary leading-relaxed">
-          Confirm <span className="font-semibold text-ink">{user?.email || 'your academic email'}</span> to activate event notifications and certificate delivery.
+          Confirm <span className="font-semibold text-ink">{user?.email || 'your university email'}</span> to activate event notifications and certificate delivery.
         </p>
         <div className="space-y-2.5">
           <button

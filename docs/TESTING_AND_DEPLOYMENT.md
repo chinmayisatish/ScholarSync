@@ -17,7 +17,7 @@ This matrix defines the core end-to-end test scenarios covering ScholarSync work
 | TC10 | Pass | Open Digital Pass `/student/registrations/:id/pass` | Renders QR code, registration code, venue, print button | Planned / Manual |
 | TC11 | Attendance | Admin scans valid QR / enters registration code | Attendance recorded once, summary increments | Planned / Manual |
 | TC12 | Attendance | Admin scans already-checked-in pass | Duplicate rejected with warning message | Planned / Manual |
-| TC13 | Planner | Create, toggle, filter, and delete study task | Progress percentage recalculates and persists | Planned / Manual |
+| TC13 | Planner | Create, toggle, filter, and delete event prep task | Progress percentage recalculates and persists | Planned / Manual |
 | TC14 | Calendar | Switch Month / Week / Day views and export `.ics` | Valid `.ics` file downloads with event details | Planned / Manual |
 | TC15 | Certificates | Issue certificate for attended student | Unique `CERT-SS-2026-XXXX` generated, notification sent | Planned / Manual |
 | TC16 | Certificates | Verify valid code at `/verify/CERT-SS-2026-PY01` | Shows formal verified status and student/event metadata | Planned / Manual |

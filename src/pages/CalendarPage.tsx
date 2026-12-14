@@ -43,7 +43,7 @@ export function CalendarPage({
   return (
     <div className={inPortal ? 'space-y-6' : 'mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-10 space-y-6'}>
       <div>
-        <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-ink">Academic Event Calendar</h1>
+        <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-ink">Student Event Calendar</h1>
         <p className="mt-1.5 text-sm text-ink-secondary">
           Explore upcoming sessions across month, week, and day views and export directly to your calendar.
         </p>

@@ -73,7 +73,7 @@ export function SavedEventsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-ink">Saved Events</h1>
-        <p className="mt-1 text-sm text-ink-secondary">Bookmarked academic opportunities to revisit or register later.</p>
+        <p className="mt-1 text-sm text-ink-secondary">Bookmarked student events to revisit or register later.</p>
       </div>
       {items.length === 0 ? (
         <div className="rounded-xl border border-hairline bg-surface p-12 text-center">
@@ -227,7 +227,7 @@ export function StudentProfilePage() {
     <div className="max-w-2xl space-y-6">
       <div>
         <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-ink">Student Profile</h1>
-        <p className="mt-1 text-sm text-ink-secondary">Keep your academic details up to date for event passes and certificates.</p>
+        <p className="mt-1 text-sm text-ink-secondary">Keep your student details up to date for event passes and certificates.</p>
       </div>
 
       <form onSubmit={handleSave} className="rounded-xl border border-hairline bg-surface p-6 space-y-4">

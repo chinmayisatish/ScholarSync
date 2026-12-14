@@ -35,7 +35,7 @@ export function EventCard({ event, to, isSaved = false, onToggleSave, view = 'gr
           <div>
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs font-medium text-[#8C4152] dark:text-[#E5B2BE]">
-                {event.categoryName || 'Academic'} <span aria-hidden="true">·</span> {event.department}{' '}
+                {event.categoryName || 'Student Event'} <span aria-hidden="true">·</span> {event.department}{' '}
                 <span aria-hidden="true">·</span> {event.isPaid ? `₹${event.priceInr}` : 'Free'}
               </p>
               {onToggleSave && (
@@ -91,7 +91,7 @@ export function EventCard({ event, to, isSaved = false, onToggleSave, view = 'gr
       <div className="flex flex-1 flex-col p-5 gap-3">
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="font-semibold text-[#6B0F1A] dark:text-[#E5B2BE] truncate">
-            {event.categoryName || 'Academic'}
+            {event.categoryName || 'Student Event'}
             <span className="mx-1.5 text-ink-muted font-normal" aria-hidden="true">·</span>
             <span className="font-normal text-ink-muted">{event.eventMode === 'online' ? 'Online' : event.eventMode === 'hybrid' ? 'Hybrid' : 'In Person'}</span>
           </span>

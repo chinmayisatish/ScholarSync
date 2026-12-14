@@ -160,7 +160,7 @@ CREATE TABLE audit_logs (
 | `POST` | `/api/events/:id/register` | Register for an event (atomic capacity + waitlist) |
 | `POST` | `/api/registrations/:id/cancel` | Cancel registration & promote next waitlisted student |
 | `GET/POST` | `/api/saved-events`, `/api/saved-events/:eventId` | List or toggle bookmarked events |
-| `GET/POST/PATCH/DELETE` | `/api/tasks`, `/api/tasks/:id` | Full Study Planner CRUD |
+| `GET/POST/PATCH/DELETE` | `/api/study-tasks`, `/api/study-tasks/:id` | Full Event Planner CRUD |
 | `GET` | `/api/certificates` | Student's earned certificates |
 | `GET/PATCH` | `/api/notifications`, `/api/notifications/:id/read`, `/api/notifications/read-all` | Notification feed management |
 | `PATCH` | `/api/profile`, `/api/profile/password` | Profile details & password update |
@@ -188,5 +188,5 @@ CREATE TABLE audit_logs (
 | FR4 | Registration & Waitlist | `/events/:id`, `/student/registrations` | `/api/events/:id/register`, `/api/registrations/:id/cancel` |
 | FR5 | Digital Pass & QR Attendance | `/student/registrations/:id/pass`, `/admin/attendance` | `/api/registrations/:id`, `/api/admin/attendance/scan` |
 | FR6 | Certificates | `/student/certificates`, `/admin/certificates`, `/verify/:code` | `/api/certificates`, `/api/admin/certificates/*` |
-| FR7 | Study Planner & Notifications | `/student/planner`, `/student/saved`, `/student/notifications` | `/api/tasks*`, `/api/saved-events*`, `/api/notifications*` |
+| FR7 | Event Planner & Notifications | `/student/planner`, `/student/saved`, `/student/notifications` | `/api/study-tasks*`, `/api/saved-events*`, `/api/notifications*` |
 | FR8 | Analytics & Governance | `/admin`, `/admin/reports`, `/admin/audit-logs`, `/admin/announcements` | `/api/admin/dashboard`, `/api/admin/reports`, `/api/admin/audit-logs` |

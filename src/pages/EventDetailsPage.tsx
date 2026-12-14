@@ -387,7 +387,7 @@ export function EventDetailsPage({ inPortal = false }: { inPortal?: boolean }) {
                 </div>
                 {event.objectives.length > 0 && (
                   <div>
-                    <h3 className="font-editorial text-lg font-semibold text-ink">Learning Objectives</h3>
+                    <h3 className="font-editorial text-lg font-semibold text-ink">Event Highlights & Goals</h3>
                     <ul className="mt-2.5 space-y-2">
                       {event.objectives.map((obj, idx) => (
                         <li key={idx} className="flex items-start gap-2.5 text-sm text-ink-secondary">
@@ -469,7 +469,7 @@ export function EventDetailsPage({ inPortal = false }: { inPortal?: boolean }) {
               <div>
                 <h3 className="font-editorial text-lg font-semibold text-ink">Attendance & Certification</h3>
                 <p className="mt-1.5">
-                  Present your digital QR pass at check-in. {event.certificateEnabled ? 'Verified attendees are eligible to receive a downloadable ScholarSync certificate after the session concludes.' : 'This session is an informal learning event and does not issue certificates.'}
+                  Present your digital QR pass at check-in. {event.certificateEnabled ? 'Verified attendees are eligible to receive a downloadable ScholarSync certificate after the event concludes.' : 'This is an open student community event and does not issue certificates.'}
                 </p>
               </div>
               <div>

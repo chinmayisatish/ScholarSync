@@ -49,7 +49,7 @@ function getCatIcon(slug: string) {
   if (slug.includes('hack')) return Code2;
   if (slug.includes('seminar')) return BookOpen;
   if (slug.includes('coding')) return Terminal;
-  if (slug.includes('study')) return Users;
+  if (slug.includes('club') || slug.includes('cultural') || slug.includes('study')) return Users;
   if (slug.includes('career')) return Briefcase;
   return Layers;
 }
@@ -122,7 +122,7 @@ export function LandingPage() {
                 </span>
               </h1>
               <p className="text-base sm:text-lg text-ink-secondary leading-relaxed max-w-md">
-                Discover academic events, connect with passionate learners and make every learning opportunity count.
+                Discover student events, connect with campus clubs and peers, and make every opportunity count.
               </p>
               <div className="flex flex-wrap items-center gap-3.5 pt-2">
                 <Link
@@ -212,7 +212,7 @@ export function LandingPage() {
           </div>
           {stats?.isDemoData && (
             <p className="mt-5 text-center text-[11px] text-[#F8EFE6]/65">
-              Live counts computed from seeded demonstration academic records.
+              Live counts computed from seeded demonstration student event records.
             </p>
           )}
         </div>
@@ -223,10 +223,10 @@ export function LandingPage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div>
             <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-ink">
-              Upcoming Academic Events
+              Upcoming Student Events
             </h2>
             <p className="mt-2 text-sm sm:text-base text-ink-secondary">
-              Workshops, hackathons, seminars, and study sessions curated across departments.
+              Workshops, hackathons, seminars, cultural club showcases, and career fairs curated across campus.
             </p>
           </div>
           <Link
@@ -343,7 +343,7 @@ export function LandingPage() {
       <section className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div className="text-center max-w-xl mx-auto mb-10">
           <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-ink">
-            Browse by Academic Track
+            Browse by Event Category
           </h2>
           <p className="mt-2 text-sm sm:text-base text-ink-secondary">
             Every opportunity is organized cleanly so you never miss a relevant session.
@@ -384,7 +384,7 @@ export function LandingPage() {
               {
                 num: '01',
                 title: 'Discover an Event',
-                desc: 'Browse upcoming workshops, seminars, hackathons, and study groups filtered by department and schedule.',
+                desc: 'Browse upcoming workshops, seminars, hackathons, cultural club events, and career fairs filtered by department and schedule.',
               },
               {
                 num: '02',
@@ -416,10 +416,10 @@ export function LandingPage() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {[
-            { icon: Compass, title: 'Discover Academic Events', desc: 'Replace scattered spreadsheets and group messages with a single verified catalog.' },
+            { icon: Compass, title: 'Discover Student Events', desc: 'Replace scattered spreadsheets and group messages with a single verified campus catalog.' },
             { icon: Award, title: 'Track Progress & Earn Certificates', desc: 'QR-verified attendance unlocks formal certificates with public verification.' },
-            { icon: Users, title: 'Connect with Peers & Experts', desc: 'Meet faculty mentors and motivated students across engineering departments.' },
-            { icon: Ticket, title: 'Plan Your Learning Journey', desc: 'Export events to your calendar and track workshop prep inside the study planner.' },
+            { icon: Users, title: 'Connect with Peers & Clubs', desc: 'Meet faculty mentors, club leaders, and fellow students across every department.' },
+            { icon: Ticket, title: 'Plan Your Campus Journey', desc: 'Export events to your calendar and track preparation inside the event planner.' },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -443,7 +443,7 @@ export function LandingPage() {
               Plan Your Term at a Glance
             </h2>
             <p className="mt-2.5 text-sm text-ink-secondary leading-relaxed">
-              Switch between monthly, weekly, and daily schedules and export your selected academic events directly to your personal calendar via ICS.
+              Switch between monthly, weekly, and daily schedules and export your selected student events directly to your personal calendar via ICS.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link

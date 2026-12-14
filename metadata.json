@@ -1,6 +1,6 @@
 {
-  "name": "ScholarSync — Study Event Management System",
-  "description": "Learn. Connect. Participate. Grow. A centralized academic event management platform with student and administrator portals, QR event passes, study planner, attendance tracking, and verifiable certificates.",
+  "name": "ScholarSync — Student Event Management System",
+  "description": "Learn. Connect. Participate. Grow. A centralized student event management platform with student and administrator portals, QR event passes, event planner, attendance tracking, and verifiable certificates.",
   "requestFramePermissions": ["camera"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

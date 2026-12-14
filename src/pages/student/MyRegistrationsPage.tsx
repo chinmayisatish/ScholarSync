@@ -120,7 +120,7 @@ export function MyRegistrationsPage() {
                     to={`/student/events/${reg.eventId}`}
                     className="mt-1 block font-editorial text-xl font-semibold text-ink hover:text-[#6B0F1A] dark:hover:text-[#E7C9A9]"
                   >
-                    {reg.event?.title || 'Academic Event'}
+                    {reg.event?.title || 'Student Event'}
                   </Link>
                   {reg.event && (
                     <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-secondary tabular-nums">

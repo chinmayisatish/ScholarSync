@@ -39,7 +39,7 @@ function categoryTone(categoryName?: string): string {
   if (key.includes('seminar') || key.includes('career')) {
     return 'bg-[#D17B8F] text-[#3E1F1F]';
   }
-  if (key.includes('study')) {
+  if (key.includes('club') || key.includes('cultural') || key.includes('study')) {
     return 'bg-[#E7C9A9] text-[#3E1F1F]';
   }
   return 'bg-[#87202D] text-[#F8EFE6]';
@@ -180,7 +180,7 @@ export function CalendarView({
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-sm bg-[#E7C9A9]" aria-hidden="true" />
-          Study Sessions
+          Cultural & Club
         </span>
       </div>
 
@@ -296,7 +296,7 @@ export function CalendarView({
           {eventsOnDay(cursor).length === 0 ? (
             <div className="py-12 text-center">
               <Calendar className="w-8 h-8 mx-auto text-[#AD586C] opacity-70" />
-              <p className="mt-3 font-editorial text-lg text-ink">No academic events scheduled for this day</p>
+              <p className="mt-3 font-editorial text-lg text-ink">No student events scheduled for this day</p>
               <p className="mt-1 text-sm text-ink-muted">Use the arrows above or switch to Month view to explore upcoming dates.</p>
             </div>
           ) : (

@@ -3,17 +3,17 @@
 **Tagline:** *Learn. Connect. Participate. Grow.*
 
 ## 1. Abstract
-ScholarSync is a full-stack Study Event Management System engineered for colleges and academic departments to unify event discovery, student registration, capacity-aware waitlisting, QR-based attendance verification, personal study planning, and verifiable certificate issuance within a single platform.
+ScholarSync is a full-stack Student Event Management System engineered for colleges and campus organizations to unify event discovery, student registration, capacity-aware waitlisting, QR-based attendance verification, personal event planning, and verifiable certificate issuance within a single platform.
 
 ## 2. Problem Statement & Objectives
 Traditional campus event workflows rely on disconnected forms, manual spreadsheets, chat broadcasts, and paper attendance sheets, creating duplicate sign-ups, untracked seat limits, delayed certificates, and no public verification mechanism.
 
 **Core Objectives:**
-1. Provide a central, searchable, categorized catalogue of academic events (workshops, hackathons, seminars, study jams, webinars).
+1. Provide a central, searchable, categorized catalogue of student events (workshops, hackathons, seminars, cultural & club events, coding challenges, and career fairs).
 2. Enforce atomic seat capacity limits with automatic waitlist enqueueing and promotion upon cancellation.
 3. Equip organizers with QR-code pass scanning (camera + manual registration ID fallback) for tamper-resistant attendance tracking.
 4. Generate formal completion certificates with unique verification codes and public QR verification.
-5. Support students with a dedicated Study Planner, Event Calendar (Month/Week/Day + `.ics` export), Saved Events, and Notifications.
+5. Support students with a dedicated Event Planner, Event Calendar (Month/Week/Day + `.ics` export), Saved Events, and Notifications.
 6. Maintain complete role-based access control (RBAC) and administrative audit logging.
 
 ## 3. Existing vs. Proposed System
@@ -31,13 +31,13 @@ Traditional campus event workflows rely on disconnected forms, manual spreadshee
 - **Economic:** Open-source stack with zero mandatory third-party license fees in preview mode; portable to managed PostgreSQL/Supabase/Railway for institutional deployment.
 
 ## 5. Functional Requirements
-- **FR1 — Public Portal:** Landing page, event catalogue with filters, event details, academic calendar, FAQ/About/Contact/Legal pages, and public certificate verification.
+- **FR1 — Public Portal:** Landing page, event catalogue with filters, event details, campus calendar, FAQ/About/Contact/Legal pages, and public certificate verification.
 - **FR2 — Authentication & RBAC:** Student registration, portal login (Student & Admin), forgot/reset password flow, email verification preview, logout, and server-side role guards.
 - **FR3 — Event Lifecycle:** Admin creation, editing, draft/published/cancelled/completed/archived states, eligibility rules, agenda, and speakers.
 - **FR4 — Registration & Waitlist:** Duplicate prevention, deadline checks, automatic waitlist placement when capacity is reached, and FIFO waitlist promotion on cancellation.
 - **FR5 — Digital Pass & Attendance:** Unique `SS-2026-XXXXXX` registration ID and QR payload, camera scanner with manual fallback, duplicate scan rejection, and real-time attendance metrics.
 - **FR6 — Certificates:** Eligibility gated on attendance, batch/individual issuance, revocation with audit log, formal PDF download, and public verification.
-- **FR7 — Student Productivity:** Study planner tasks (priorities, deadlines, completion progress), bookmarks, notifications, profile, and theme/notification preferences.
+- **FR7 — Student Productivity:** Event planner prep tasks (priorities, deadlines, completion progress), bookmarks, notifications, profile, and theme/notification preferences.
 - **FR8 — Analytics & Governance:** Admin dashboard KPIs, registration trend and category breakdown charts, department/participation reports (CSV & PDF), targeted announcements, and audit logs.
 
 ## 6. Non-Functional Requirements
@@ -54,7 +54,7 @@ Traditional campus event workflows rely on disconnected forms, manual spreadshee
 ## 8. Agile Sprint Roadmap
 1. **Sprint 1:** Design system tokens, brand identity, assets, and Express data store.
 2. **Sprint 2:** Public landing page, Explore Events, Event Details, Calendar, and Verification pages.
-3. **Sprint 3:** Authentication, RBAC guards, Student Dashboard, Registrations, Digital Pass, and Study Planner.
+3. **Sprint 3:** Authentication, RBAC guards, Student Dashboard, Registrations, Digital Pass, and Event Planner.
 4. **Sprint 4:** Admin Dashboard, Event CRUD, QR Attendance Scanner, Certificates, Announcements, Reports, Audit Logs.
 5. **Sprint 5:** Documentation, build verification, security audit, and deployment packaging.
 
@@ -86,7 +86,7 @@ flowchart TB
     UC2[Verify Certificate]
     UC3[Register / Cancel Event]
     UC4[View Digital QR Pass]
-    UC5[Manage Study Planner]
+    UC5[Manage Event Planner]
     UC6[Download Certificates]
     UC7[Create & Manage Events]
     UC8[Scan QR Attendance]

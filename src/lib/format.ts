@@ -57,7 +57,7 @@ export function exportEventsToIcs(events: AcademicEvent[], filename = 'scholarsy
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//ScholarSync//Academic Event Calendar//EN',
+    'PRODID:-//ScholarSync//Student Event Calendar//EN',
     'CALSCALE:GREGORIAN',
   ];
   for (const ev of events) {
@@ -144,7 +144,7 @@ export async function downloadCertificatePdf(cert: CertificateRecord): Promise<v
   doc.setFontSize(12);
   doc.setTextColor(107, 74, 74);
   doc.text(`Student ID: ${cert.studentId}`, w / 2, 114, { align: 'center' });
-  doc.text('has successfully completed the academic event', w / 2, 124, { align: 'center' });
+  doc.text('has successfully participated in the student event', w / 2, 124, { align: 'center' });
 
   // Event Title
   doc.setFont('times', 'bold');

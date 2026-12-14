@@ -78,7 +78,7 @@ export function AdminEventsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-ink">Manage Events</h1>
-          <p className="mt-1 text-sm text-ink-secondary">Publish drafts, monitor seats, reschedule, complete, or archive academic events.</p>
+          <p className="mt-1 text-sm text-ink-secondary">Publish drafts, monitor seats, reschedule, complete, or archive student events.</p>
         </div>
         <Link
           to="/admin/events/new"

@@ -80,7 +80,7 @@ export function StudyPlannerPage() {
           eventId: form.eventId || null,
         }),
       });
-      showToast('Study task added.', 'success');
+      showToast('Event task added.', 'success');
       setForm({
         title: '',
         description: '',
@@ -112,8 +112,8 @@ export function StudyPlannerPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-ink">Study Planner</h1>
-          <p className="mt-1 text-sm text-ink-secondary">Organize workshop preparation tasks, deadlines, and priorities.</p>
+          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-ink">Event Planner</h1>
+          <p className="mt-1 text-sm text-ink-secondary">Organize your student event prep tasks, team deadlines, and priorities.</p>
         </div>
         <button
           type="button"
@@ -154,10 +154,10 @@ export function StudyPlannerPage() {
           </p>
           <div className="mt-3 rounded-lg bg-[#F9F0E5] dark:bg-[#361A1F] border border-[#E7C9A9] dark:border-[#61333A] p-3 text-xs text-ink-secondary">
             {pct === 100
-              ? 'All study goals completed. Well prepared for your upcoming sessions!'
+              ? 'All event prep goals completed. You are all set for your upcoming campus events!'
               : pct >= 50
-                ? 'Keep going! You are making steady academic progress.'
-                : 'Break your preparation into smaller tasks ahead of each deadline.'}
+                ? 'Keep going! You are well on track for your upcoming student events.'
+                : 'Break your event preparation into smaller tasks ahead of each deadline.'}
           </div>
         </div>
 
@@ -232,7 +232,7 @@ export function StudyPlannerPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#231010]/60 p-4" role="dialog" aria-modal="true">
           <div className="w-full max-w-md rounded-xl border border-hairline bg-surface p-6 shadow-xl">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-editorial text-xl font-semibold text-ink">New Study Task</h2>
+              <h2 className="font-editorial text-xl font-semibold text-ink">New Event Prep Task</h2>
               <button type="button" onClick={() => setModalOpen(false)} aria-label="Close modal" className="text-ink-muted hover:text-ink">
                 <X className="w-5 h-5" />
               </button>

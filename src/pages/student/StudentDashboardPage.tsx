@@ -68,7 +68,7 @@ export function StudentDashboardPage() {
             {greeting}, {firstName}!
           </h1>
           <p className="text-sm text-ink-secondary">
-            Keep learning, keep growing. Here is your academic schedule at a glance.
+            Discover, connect, and participate. Here is your campus event schedule at a glance.
           </p>
         </div>
         {/* Subtle burgundy graduation-cap & books editorial vector */}
@@ -168,7 +168,7 @@ export function StudentDashboardPage() {
               {[
                 { label: 'Explore Events', to: '/student/events', icon: Compass },
                 { label: 'View Calendar', to: '/student/calendar', icon: Calendar },
-                { label: 'Study Planner', to: '/student/planner', icon: CheckSquare },
+                { label: 'Event Planner', to: '/student/planner', icon: CheckSquare },
                 { label: 'My Certificates', to: '/student/certificates', icon: Award },
               ].map((a) => {
                 const Icon = a.icon;
@@ -210,7 +210,7 @@ export function StudentDashboardPage() {
         <div className="lg:col-span-7 rounded-xl border border-hairline bg-surface p-5 sm:p-6">
           <div className="mb-4">
             <h2 className="font-editorial text-xl font-semibold text-ink">Weekly Activity</h2>
-            <p className="text-xs text-ink-muted">Event registrations and study tasks updated across the week</p>
+            <p className="text-xs text-ink-muted">Event registrations and prep tasks updated across the week</p>
           </div>
           <div className="h-[220px] w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -228,7 +228,7 @@ export function StudentDashboardPage() {
                   }}
                 />
                 <Bar dataKey="registrations" name="Registrations" stackId="a" fill="#6B0F1A" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="tasks" name="Study Tasks" stackId="a" fill="#D17B8F" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="tasks" name="Prep Tasks" stackId="a" fill="#D17B8F" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -242,7 +242,7 @@ export function StudentDashboardPage() {
             </Link>
           </div>
           {data.upcomingDeadlines.length === 0 ? (
-            <p className="text-sm text-ink-secondary py-6">All study tasks are completed.</p>
+            <p className="text-sm text-ink-secondary py-6">All event prep tasks are completed.</p>
           ) : (
             <div className="divide-y divide-hairline">
               {data.upcomingDeadlines.map((t) => (

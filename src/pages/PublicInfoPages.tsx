@@ -11,10 +11,10 @@ export function AboutPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-6 space-y-4">
           <h1 className="font-editorial text-4xl sm:text-5xl font-bold text-ink leading-tight">
-            Built for Focused Academic Communities.
+            Built for Vibrant Student Communities.
           </h1>
           <p className="text-base text-ink-secondary leading-relaxed">
-            ScholarSync replaces scattered messaging groups, duplicate spreadsheets, and manual attendance sheets with one dignified, unified academic event management workspace.
+            ScholarSync replaces scattered messaging groups, duplicate spreadsheets, and manual attendance sheets with one dignified, unified student event management workspace.
           </p>
           <p className="font-editorial italic text-[#6B0F1A] dark:text-[#E7C9A9] text-lg">
             Learn. Connect. Participate. Grow.
@@ -32,7 +32,7 @@ export function AboutPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
-          { icon: BookOpen, title: 'Unified Discovery', desc: 'Department seminars, hackathons, study circles, and placement clinics indexed in one searchable catalog.' },
+          { icon: BookOpen, title: 'Unified Discovery', desc: 'Department seminars, hackathons, cultural clubs, and placement clinics indexed in one searchable catalog.' },
           { icon: Users, title: 'Verified Attendance', desc: 'Atomic registration capacities, automated waitlist promotion, and instant QR check-in validation.' },
           { icon: Award, title: 'Trusted Credentials', desc: 'Formal PDF certificates issued strictly to verified attendees with public QR authenticity lookup.' },
         ].map((item) => {
@@ -86,7 +86,7 @@ export function ContactPage() {
           </p>
           <p className="flex items-center gap-2.5">
             <MapPin className="w-4 h-4 text-[#6B0F1A] dark:text-[#E7C9A9]" />
-            Academic Affairs Block, Main Campus
+            Student Affairs Block, Main Campus
           </p>
         </div>
       </div>
@@ -176,11 +176,11 @@ export function PrivacyPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 py-14 space-y-6">
       <h1 className="font-editorial text-4xl font-bold text-ink">Privacy Policy</h1>
-      <p className="text-xs text-ink-muted">Last updated: Academic Year 2026</p>
+      <p className="text-xs text-ink-muted">Last updated: Campus Term 2026</p>
       <div className="space-y-5 text-sm text-ink-secondary leading-relaxed">
         <section>
           <h2 className="font-editorial text-xl font-semibold text-ink mb-2">1. Information Collected</h2>
-          <p>ScholarSync collects only the academic profile information required to manage registrations, attendance verification, and certificates: full name, university email, student ID/USN, college, department, semester, and optional phone number.</p>
+          <p>ScholarSync collects only the student profile information required to manage registrations, attendance verification, and certificates: full name, university email, student ID/USN, college, department, semester, and optional phone number.</p>
         </section>
         <section>
           <h2 className="font-editorial text-xl font-semibold text-ink mb-2">2. Password & Session Security</h2>
@@ -199,10 +199,10 @@ export function TermsPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 py-14 space-y-6">
       <h1 className="font-editorial text-4xl font-bold text-ink">Terms and Conditions</h1>
-      <p className="text-xs text-ink-muted">Effective for the ScholarSync Academic Preview Workspace</p>
+      <p className="text-xs text-ink-muted">Effective for the ScholarSync Student Event Preview Workspace</p>
       <div className="space-y-5 text-sm text-ink-secondary leading-relaxed">
         <section>
-          <h2 className="font-editorial text-xl font-semibold text-ink mb-2">1. Acceptable Academic Use</h2>
+          <h2 className="font-editorial text-xl font-semibold text-ink mb-2">1. Acceptable Campus Use</h2>
           <p>Students agree to register only for sessions they intend to attend and to release confirmed seats within the stated cancellation window so waitlisted peers may participate.</p>
         </section>
         <section>

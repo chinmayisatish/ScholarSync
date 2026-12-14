@@ -205,7 +205,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
                 Learn. Connect. Participate. Grow.
               </p>
               <p className="text-xs text-[#F8EFE6]/75 leading-relaxed max-w-xs">
-                Centralized academic event management connecting students, faculty organizers, and verified achievements.
+                Centralized student event management connecting students, campus clubs, faculty organizers, and verified achievements.
               </p>
             </div>
 
@@ -234,7 +234,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
             <div>
               <h3 className="font-sans text-sm font-semibold text-[#E7C9A9] mb-3.5">Connect With Us</h3>
               <p className="text-sm text-[#F8EFE6]/80 mb-3">
-                Academic Events Office<br />
+                Student Events Office<br />
                 events@scholarsync.edu
               </p>
               <div className="flex items-center gap-3">

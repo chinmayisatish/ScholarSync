@@ -146,7 +146,7 @@ export function AdminEventFormPage() {
     }
   };
 
-  const selectedCatName = categories.find((c) => c.id === form.categoryId)?.name || 'Academic';
+  const selectedCatName = categories.find((c) => c.id === form.categoryId)?.name || 'Student Event';
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -156,7 +156,7 @@ export function AdminEventFormPage() {
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Manage Events
           </Link>
           <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-ink">
-            {isEdit ? 'Edit Academic Event' : 'Create Academic Event'}
+            {isEdit ? 'Edit Student Event' : 'Create Student Event'}
           </h1>
         </div>
         <button

@@ -77,7 +77,7 @@ function requireAuth(req: Request, res: Response, next: NextFunction): void {
     return;
   }
   if (user.accountStatus === 'suspended') {
-    res.status(403).json({ error: 'Your account has been suspended. Please contact the academic office.' });
+    res.status(403).json({ error: 'Your account has been suspended. Please contact the Student Affairs Office.' });
     return;
   }
   res.locals.user = user;
@@ -986,7 +986,7 @@ async function createApp(): Promise<express.Express> {
     const state = loadStore();
     const task = state.studyTasks.find((t) => t.id === req.params.id && t.userId === user.id);
     if (!task) {
-      res.status(404).json({ error: 'Study task not found.' });
+      res.status(404).json({ error: 'Event prep task not found.' });
       return;
     }
     const patchSchema = z.object({
@@ -1022,7 +1022,7 @@ async function createApp(): Promise<express.Express> {
     const before = state.studyTasks.length;
     state.studyTasks = state.studyTasks.filter((t) => !(t.id === req.params.id && t.userId === user.id));
     if (state.studyTasks.length === before) {
-      res.status(404).json({ error: 'Study task not found.' });
+      res.status(404).json({ error: 'Event prep task not found.' });
       return;
     }
     saveStore(state);
@@ -1754,7 +1754,7 @@ async function createApp(): Promise<express.Express> {
       return {
         id: ev.id,
         title: ev.title,
-        category: cat?.name || 'Academic',
+        category: cat?.name || 'Student Event',
         department: ev.department,
         status: ev.status,
         capacity: ev.capacity,
