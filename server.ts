@@ -23,6 +23,82 @@ const PORT = Number(process.env.PORT || 3000);
 const SESSION_COOKIE = 'scholarsync_session';
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
+interface FirebaseWebConfig {
+  projectId?: string;
+  apiKey?: string;
+}
+
+function readFirebaseConfig(): FirebaseWebConfig {
+  try {
+    const raw = fs.readFileSync(path.resolve(process.cwd(), 'firebase-applet-config.json'), 'utf8');
+    return JSON.parse(raw) as FirebaseWebConfig;
+  } catch {
+    return {};
+  }
+}
+
+interface PendingOtp {
+  codeHash: string;
+  expiresAt: number;
+  attempts: number;
+  lastSentAt: number;
+}
+
+const phoneOtpStore = new Map<string, PendingOtp>();
+const passwordResetOtps = new Map<string, PendingOtp>();
+
+interface PendingRegistration {
+  codeHash: string;
+  expiresAt: number;
+  attempts: number;
+  lastSentAt: number;
+  payload: {
+    fullName: string;
+    email: string;
+    studentId: string;
+    collegeName: string;
+    department: string;
+    semester: number;
+    phone: string;
+    passwordHash: string;
+    passwordSalt: string;
+  };
+}
+
+const pendingRegistrations = new Map<string, PendingRegistration>();
+const pendingAdminRegistrations = new Map<string, PendingRegistration>();
+
+const ADMIN_INVITE_CODE = (process.env.ADMIN_INVITE_CODE || '').trim();
+
+function checkAdminInviteCode(input: string | undefined): boolean {
+  if (!ADMIN_INVITE_CODE) return true;
+  const candidate = (input || '').trim();
+  if (!candidate) return false;
+  const a = Buffer.from(candidate);
+  const b = Buffer.from(ADMIN_INVITE_CODE);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function normalizePhoneDigits(phone: string): string {
+  return phone.replace(/\D/g, '');
+}
+
+function hashOtp(code: string, key: string): string {
+  return crypto.createHmac('sha256', SESSION_SECRET).update(`${key}:${code}`).digest('hex');
+}
+
+function maskPhone(digits: string): string {
+  if (digits.length < 4) return '****';
+  return `${'*'.repeat(Math.max(0, digits.length - 4))}${digits.slice(-4)}`;
+}
+
+function maskEmail(email: string): string {
+  const [local, domain] = email.split('@');
+  if (!local || !domain) return '***';
+  const visible = local.length <= 2 ? local.slice(0, 1) : local.slice(0, 2);
+  return `${visible}***@${domain}`;
+}
+
 function signSession(userId: string): string {
   const payload = Buffer.from(
     JSON.stringify({ uid: userId, iat: Date.now(), exp: Date.now() + 7 * 24 * 60 * 60 * 1000 }),
@@ -119,6 +195,17 @@ const registerSchema = z.object({
   department: z.string().trim().min(2, 'Department is required.').max(80),
   semester: z.coerce.number().int().min(1).max(10),
   phone: z.string().trim().max(30).optional().default(''),
+});
+
+const adminRegisterSchema = z.object({
+  fullName: z.string().trim().min(2, 'Full name is required.').max(100),
+  email: z.string().trim().email('Enter a valid work email address.'),
+  password: z.string().min(6, 'Password must be at least 6 characters.').max(100),
+  staffId: z.string().trim().min(3, 'Staff / Admin ID is required.').max(40),
+  collegeName: z.string().trim().min(2, 'Institution name is required.').max(120),
+  department: z.string().trim().min(2, 'Department is required.').max(80),
+  phone: z.string().trim().max(30).optional().default(''),
+  inviteCode: z.string().trim().max(100).optional().default(''),
 });
 
 const loginSchema = z.object({
@@ -417,7 +504,7 @@ async function createApp(): Promise<express.Express> {
     res.json({ user: sanitizeUser(user) });
   });
 
-  app.post('/api/auth/register', (req, res) => {
+  app.post('/api/auth/register/request-otp', (req, res) => {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {
       sendZodError(res, parsed.error);
@@ -433,43 +520,294 @@ async function createApp(): Promise<express.Express> {
       res.status(409).json({ error: 'This USN / Student ID is already registered.' });
       return;
     }
+
+    const now = Date.now();
+    const existing = pendingRegistrations.get(normalizedEmail);
+    if (existing && now - existing.lastSentAt < 25_000) {
+      const waitSec = Math.ceil((25_000 - (now - existing.lastSentAt)) / 1000);
+      res.status(429).json({ error: `Please wait ${waitSec}s before requesting another OTP.` });
+      return;
+    }
+
     const pw = hashPassword(parsed.data.password);
-    const now = new Date().toISOString();
+    const code = String(crypto.randomInt(100000, 1000000));
+    const phoneDigits = normalizePhoneDigits(parsed.data.phone || '');
+
+    pendingRegistrations.set(normalizedEmail, {
+      codeHash: hashOtp(code, `reg:${normalizedEmail}`),
+      expiresAt: now + 10 * 60 * 1000,
+      attempts: 0,
+      lastSentAt: now,
+      payload: {
+        fullName: parsed.data.fullName,
+        email: normalizedEmail,
+        studentId: parsed.data.studentId.toUpperCase(),
+        collegeName: parsed.data.collegeName,
+        department: parsed.data.department,
+        semester: parsed.data.semester,
+        phone: parsed.data.phone || '',
+        passwordHash: pw.hash,
+        passwordSalt: pw.salt,
+      },
+    });
+
+    res.json({
+      ok: true,
+      email: normalizedEmail,
+      maskedTarget: phoneDigits.length >= 10
+        ? `${maskEmail(normalizedEmail)} & ${maskPhone(phoneDigits)}`
+        : maskEmail(normalizedEmail),
+      expiresInSeconds: 600,
+      // Preview mode only: no external SMTP/SMS gateway is connected in this environment.
+      previewOtp: code,
+    });
+  });
+
+  app.post('/api/auth/register/verify-otp', (req, res) => {
+    const parsed = z
+      .object({
+        email: z.string().trim().email('Enter a valid email address.'),
+        code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit verification code.'),
+      })
+      .safeParse(req.body);
+    if (!parsed.success) {
+      sendZodError(res, parsed.error);
+      return;
+    }
+    const normalizedEmail = parsed.data.email.toLowerCase();
+    const pending = pendingRegistrations.get(normalizedEmail);
+    if (!pending) {
+      res.status(400).json({ error: 'No pending registration found. Please submit your details again.' });
+      return;
+    }
+    if (Date.now() > pending.expiresAt) {
+      pendingRegistrations.delete(normalizedEmail);
+      res.status(400).json({ error: 'OTP expired. Please request a new verification code.' });
+      return;
+    }
+    if (pending.attempts >= 5) {
+      pendingRegistrations.delete(normalizedEmail);
+      res.status(429).json({ error: 'Too many invalid attempts. Please restart registration.' });
+      return;
+    }
+
+    const computed = Buffer.from(hashOtp(parsed.data.code, `reg:${normalizedEmail}`), 'hex');
+    const expected = Buffer.from(pending.codeHash, 'hex');
+    if (computed.length !== expected.length || !crypto.timingSafeEqual(computed, expected)) {
+      pending.attempts += 1;
+      res.status(401).json({ error: 'Invalid 6-digit OTP code. Please try again.' });
+      return;
+    }
+
+    const state = loadStore();
+    if (state.users.some((u) => u.email.toLowerCase() === normalizedEmail)) {
+      pendingRegistrations.delete(normalizedEmail);
+      res.status(409).json({ error: 'An account with this email address already exists.' });
+      return;
+    }
+    if (state.users.some((u) => u.studentId.toUpperCase() === pending.payload.studentId)) {
+      pendingRegistrations.delete(normalizedEmail);
+      res.status(409).json({ error: 'This USN / Student ID is already registered.' });
+      return;
+    }
+
+    pendingRegistrations.delete(normalizedEmail);
+
+    const nowIso = new Date().toISOString();
     const newUser: StoredUser = {
       id: generateId('usr'),
-      fullName: parsed.data.fullName,
-      email: normalizedEmail,
-      studentId: parsed.data.studentId.toUpperCase(),
-      collegeName: parsed.data.collegeName,
-      department: parsed.data.department,
-      semester: parsed.data.semester,
-      phone: parsed.data.phone || '',
+      fullName: pending.payload.fullName,
+      email: pending.payload.email,
+      studentId: pending.payload.studentId,
+      collegeName: pending.payload.collegeName,
+      department: pending.payload.department,
+      semester: pending.payload.semester,
+      phone: pending.payload.phone,
       role: 'student', // Public registration ALWAYS assigns student role.
       accountStatus: 'active',
-      emailVerified: false,
+      emailVerified: true,
       notificationPrefs: {
         eventReminders: true,
         announcements: true,
         certificates: true,
         waitlistUpdates: true,
       },
-      createdAt: now,
-      updatedAt: now,
-      passwordHash: pw.hash,
-      passwordSalt: pw.salt,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      passwordHash: pending.payload.passwordHash,
+      passwordSalt: pending.payload.passwordSalt,
     };
     state.users.push(newUser);
     pushNotification(
       state,
       newUser.id,
       'Welcome to ScholarSync',
-      'Your student account is ready. Explore upcoming campus events and bookmark sessions to plan your term.',
+      'Your account is verified and ready. Explore upcoming student events and bookmark sessions to plan your term.',
       'announcement',
       '/student/events',
     );
     saveStore(state);
     setSessionCookie(res, newUser.id);
     res.status(201).json({ user: sanitizeUser(newUser) });
+  });
+
+  app.post('/api/auth/register', (_req, res) => {
+    res.status(400).json({ error: 'OTP verification is required to create an account. Please use /api/auth/register/request-otp first.' });
+  });
+
+  app.get('/api/auth/admin/register-config', (_req, res) => {
+    res.json({ inviteCodeRequired: Boolean(ADMIN_INVITE_CODE) });
+  });
+
+  app.post('/api/auth/admin/register/request-otp', (req, res) => {
+    const parsed = adminRegisterSchema.safeParse(req.body);
+    if (!parsed.success) {
+      sendZodError(res, parsed.error);
+      return;
+    }
+    if (!checkAdminInviteCode(parsed.data.inviteCode)) {
+      res.status(403).json({ error: 'Invalid administrator authorization code.' });
+      return;
+    }
+    const state = loadStore();
+    const normalizedEmail = parsed.data.email.toLowerCase();
+    if (state.users.some((u) => u.email.toLowerCase() === normalizedEmail)) {
+      res.status(409).json({ error: 'An account with this email address already exists.' });
+      return;
+    }
+    if (state.users.some((u) => u.studentId.toUpperCase() === parsed.data.staffId.toUpperCase())) {
+      res.status(409).json({ error: 'This Staff / Admin ID is already registered.' });
+      return;
+    }
+
+    const now = Date.now();
+    const existing = pendingAdminRegistrations.get(normalizedEmail);
+    if (existing && now - existing.lastSentAt < 25_000) {
+      const waitSec = Math.ceil((25_000 - (now - existing.lastSentAt)) / 1000);
+      res.status(429).json({ error: `Please wait ${waitSec}s before requesting another OTP.` });
+      return;
+    }
+
+    const pw = hashPassword(parsed.data.password);
+    const code = String(crypto.randomInt(100000, 1000000));
+    const phoneDigits = normalizePhoneDigits(parsed.data.phone || '');
+
+    pendingAdminRegistrations.set(normalizedEmail, {
+      codeHash: hashOtp(code, `admin-reg:${normalizedEmail}`),
+      expiresAt: now + 10 * 60 * 1000,
+      attempts: 0,
+      lastSentAt: now,
+      payload: {
+        fullName: parsed.data.fullName,
+        email: normalizedEmail,
+        studentId: parsed.data.staffId.toUpperCase(),
+        collegeName: parsed.data.collegeName,
+        department: parsed.data.department,
+        semester: 0,
+        phone: parsed.data.phone || '',
+        passwordHash: pw.hash,
+        passwordSalt: pw.salt,
+      },
+    });
+
+    res.json({
+      ok: true,
+      email: normalizedEmail,
+      maskedTarget: phoneDigits.length >= 10
+        ? `${maskEmail(normalizedEmail)} & ${maskPhone(phoneDigits)}`
+        : maskEmail(normalizedEmail),
+      expiresInSeconds: 600,
+      // Preview mode only: no external SMTP/SMS gateway is connected in this environment.
+      previewOtp: code,
+    });
+  });
+
+  app.post('/api/auth/admin/register/verify-otp', (req, res) => {
+    const parsed = z
+      .object({
+        email: z.string().trim().email('Enter a valid email address.'),
+        code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit verification code.'),
+      })
+      .safeParse(req.body);
+    if (!parsed.success) {
+      sendZodError(res, parsed.error);
+      return;
+    }
+    const normalizedEmail = parsed.data.email.toLowerCase();
+    const pending = pendingAdminRegistrations.get(normalizedEmail);
+    if (!pending) {
+      res.status(400).json({ error: 'No pending administrator registration found. Please submit your details again.' });
+      return;
+    }
+    if (Date.now() > pending.expiresAt) {
+      pendingAdminRegistrations.delete(normalizedEmail);
+      res.status(400).json({ error: 'OTP expired. Please request a new verification code.' });
+      return;
+    }
+    if (pending.attempts >= 5) {
+      pendingAdminRegistrations.delete(normalizedEmail);
+      res.status(429).json({ error: 'Too many invalid attempts. Please restart registration.' });
+      return;
+    }
+
+    const computed = Buffer.from(hashOtp(parsed.data.code, `admin-reg:${normalizedEmail}`), 'hex');
+    const expected = Buffer.from(pending.codeHash, 'hex');
+    if (computed.length !== expected.length || !crypto.timingSafeEqual(computed, expected)) {
+      pending.attempts += 1;
+      res.status(401).json({ error: 'Invalid 6-digit OTP code. Please try again.' });
+      return;
+    }
+
+    const state = loadStore();
+    if (state.users.some((u) => u.email.toLowerCase() === normalizedEmail)) {
+      pendingAdminRegistrations.delete(normalizedEmail);
+      res.status(409).json({ error: 'An account with this email address already exists.' });
+      return;
+    }
+    if (state.users.some((u) => u.studentId.toUpperCase() === pending.payload.studentId)) {
+      pendingAdminRegistrations.delete(normalizedEmail);
+      res.status(409).json({ error: 'This Staff / Admin ID is already registered.' });
+      return;
+    }
+
+    pendingAdminRegistrations.delete(normalizedEmail);
+
+    const nowIso = new Date().toISOString();
+    const newAdmin: StoredUser = {
+      id: generateId('usr'),
+      fullName: pending.payload.fullName,
+      email: pending.payload.email,
+      studentId: pending.payload.studentId,
+      collegeName: pending.payload.collegeName,
+      department: pending.payload.department,
+      semester: 0,
+      phone: pending.payload.phone,
+      role: 'admin',
+      accountStatus: 'active',
+      emailVerified: true,
+      notificationPrefs: {
+        eventReminders: true,
+        announcements: true,
+        certificates: true,
+        waitlistUpdates: true,
+      },
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      passwordHash: pending.payload.passwordHash,
+      passwordSalt: pending.payload.passwordSalt,
+    };
+    state.users.push(newAdmin);
+    appendAuditLog(
+      state,
+      newAdmin,
+      'admin.register',
+      'user',
+      newAdmin.id,
+      `Administrator account created and OTP-verified for ${newAdmin.email} (${newAdmin.department}).`,
+    );
+    saveStore(state);
+    setSessionCookie(res, newAdmin.id);
+    res.status(201).json({ user: sanitizeUser(newAdmin) });
   });
 
   app.post('/api/auth/login', (req, res) => {
@@ -493,6 +831,366 @@ async function createApp(): Promise<express.Express> {
       res.status(403).json({ error: 'Access denied. This portal is restricted to authorized administrators.' });
       return;
     }
+    setSessionCookie(res, user.id);
+    res.json({ user: sanitizeUser(user) });
+  });
+
+  app.post('/api/auth/google', async (req, res) => {
+    const parsed = z
+      .object({
+        idToken: z.string().min(20),
+        portal: z.enum(['student', 'admin']).optional(),
+        intent: z.enum(['login', 'register']).optional(),
+        inviteCode: z.string().trim().max(100).optional(),
+      })
+      .safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Missing Google sign-in verification token.' });
+      return;
+    }
+    const portalRole = parsed.data.portal === 'admin' ? 'admin' : 'student';
+    const intent = parsed.data.intent === 'register' ? 'register' : 'login';
+
+    const fbConfig = readFirebaseConfig();
+    if (!fbConfig.apiKey) {
+      res.status(503).json({ error: 'Google sign-in is not configured on this server.' });
+      return;
+    }
+
+    try {
+      const verifyResp = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(fbConfig.apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken: parsed.data.idToken }),
+        },
+      );
+      if (!verifyResp.ok) {
+        res.status(401).json({ error: 'Google sign-in token could not be verified. Please try again.' });
+        return;
+      }
+      const lookup = (await verifyResp.json()) as {
+        users?: Array<{ email?: string; displayName?: string; emailVerified?: boolean; localId?: string }>;
+      };
+      const fbUser = lookup.users?.[0];
+      if (!fbUser?.email) {
+        res.status(401).json({ error: 'Google account did not provide an email address.' });
+        return;
+      }
+      if (!fbUser.emailVerified) {
+        res.status(403).json({ error: 'Please use a verified Google email address to sign in.' });
+        return;
+      }
+
+      const normalizedEmail = fbUser.email.toLowerCase();
+      const state = loadStore();
+      let user = state.users.find((u) => u.email.toLowerCase() === normalizedEmail);
+      const now = new Date().toISOString();
+
+      if (user) {
+        if (user.accountStatus === 'suspended') {
+          res.status(403).json({ error: 'This account has been suspended by an administrator.' });
+          return;
+        }
+        if (portalRole === 'admin' && user.role !== 'admin') {
+          res.status(403).json({ error: 'Access denied. This Google account is not authorized for administrator access.' });
+          return;
+        }
+        if (portalRole === 'student' && user.role === 'admin') {
+          res.status(403).json({ error: 'Please use the Administrator Portal to sign in with an admin account.' });
+          return;
+        }
+        if (!user.emailVerified) {
+          user.emailVerified = true;
+          user.updatedAt = now;
+          saveStore(state);
+        }
+      } else {
+        if (portalRole === 'admin') {
+          if (intent !== 'register') {
+            res.status(403).json({ error: 'Access denied. This Google account is not registered as an administrator.' });
+            return;
+          }
+          if (!checkAdminInviteCode(parsed.data.inviteCode)) {
+            res.status(403).json({ error: 'Invalid administrator authorization code.' });
+            return;
+          }
+          const randomPw = hashPassword(crypto.randomBytes(24).toString('hex'));
+          const suffix = crypto.randomBytes(2).toString('hex').toUpperCase();
+          user = {
+            id: generateId('usr'),
+            fullName: (fbUser.displayName || normalizedEmail.split('@')[0] || 'Administrator').trim().slice(0, 80),
+            email: normalizedEmail,
+            studentId: `ADM-${new Date().getFullYear()}-${suffix}`,
+            collegeName: 'Heritage Institute of Technology',
+            department: 'Student Affairs',
+            semester: 0,
+            phone: '',
+            role: 'admin',
+            accountStatus: 'active',
+            emailVerified: true,
+            notificationPrefs: {
+              eventReminders: true,
+              announcements: true,
+              certificates: true,
+              waitlistUpdates: true,
+            },
+            createdAt: now,
+            updatedAt: now,
+            passwordHash: randomPw.hash,
+            passwordSalt: randomPw.salt,
+          };
+          state.users.push(user);
+          appendAuditLog(
+            state,
+            user,
+            'admin.register_google',
+            'user',
+            user.id,
+            `Administrator account created via verified Google Sign-In (${user.email}).`,
+          );
+          saveStore(state);
+          setSessionCookie(res, user.id);
+          res.status(201).json({ user: sanitizeUser(user) });
+          return;
+        }
+        const randomPw = hashPassword(crypto.randomBytes(24).toString('hex'));
+        const suffix = crypto.randomBytes(2).toString('hex').toUpperCase();
+        user = {
+          id: generateId('usr'),
+          fullName: (fbUser.displayName || normalizedEmail.split('@')[0] || 'Student').trim().slice(0, 80),
+          email: normalizedEmail,
+          studentId: `GS-${new Date().getFullYear()}-${suffix}`,
+          collegeName: 'Heritage Institute of Technology',
+          department: 'Computer Science',
+          semester: 1,
+          phone: '',
+          role: 'student', // Always assigns student role on public Google sign-in.
+          accountStatus: 'active',
+          emailVerified: true,
+          notificationPrefs: {
+            eventReminders: true,
+            announcements: true,
+            certificates: true,
+            waitlistUpdates: true,
+          },
+          createdAt: now,
+          updatedAt: now,
+          passwordHash: randomPw.hash,
+          passwordSalt: randomPw.salt,
+        };
+        state.users.push(user);
+        pushNotification(
+          state,
+          user.id,
+          'Welcome to ScholarSync',
+          'Signed in with Google. Update your USN and department in Profile settings so your event certificates match your records.',
+          'announcement',
+          '/student/profile',
+        );
+        saveStore(state);
+      }
+
+      setSessionCookie(res, user.id);
+      res.json({ user: sanitizeUser(user) });
+    } catch {
+      res.status(502).json({ error: 'Unable to reach Google verification service. Please try again.' });
+    }
+  });
+
+  app.post('/api/auth/phone/request-otp', (req, res) => {
+    const parsed = z
+      .object({
+        phone: z.string().trim().min(8).max(20),
+      })
+      .safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Enter a valid mobile phone number.' });
+      return;
+    }
+    const digits = normalizePhoneDigits(parsed.data.phone);
+    if (digits.length < 10 || digits.length > 15) {
+      res.status(400).json({ error: 'Phone number must contain 10 to 15 digits.' });
+      return;
+    }
+
+    const now = Date.now();
+    const existing = phoneOtpStore.get(digits);
+    if (existing && now - existing.lastSentAt < 25_000) {
+      const waitSec = Math.ceil((25_000 - (now - existing.lastSentAt)) / 1000);
+      res.status(429).json({ error: `Please wait ${waitSec}s before requesting another verification code.` });
+      return;
+    }
+
+    const code = String(crypto.randomInt(100000, 1000000));
+    phoneOtpStore.set(digits, {
+      codeHash: hashOtp(code, digits),
+      expiresAt: now + 5 * 60 * 1000,
+      attempts: 0,
+      lastSentAt: now,
+    });
+
+    res.json({
+      ok: true,
+      maskedPhone: maskPhone(digits),
+      expiresInSeconds: 300,
+      // Preview mode only: no external SMS gateway is attached in this environment.
+      previewOtp: code,
+    });
+  });
+
+  app.post('/api/auth/phone/verify-otp', (req, res) => {
+    const parsed = z
+      .object({
+        phone: z.string().trim().min(8).max(20),
+        code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit verification code.'),
+        fullName: z.string().trim().min(2).max(80).optional(),
+        portal: z.enum(['student', 'admin']).optional(),
+        intent: z.enum(['login', 'register']).optional(),
+        inviteCode: z.string().trim().max(100).optional(),
+      })
+      .safeParse(req.body);
+    if (!parsed.success) {
+      sendZodError(res, parsed.error);
+      return;
+    }
+    const portalRole = parsed.data.portal === 'admin' ? 'admin' : 'student';
+    const intent = parsed.data.intent === 'register' ? 'register' : 'login';
+
+    const digits = normalizePhoneDigits(parsed.data.phone);
+    const pending = phoneOtpStore.get(digits);
+    if (!pending) {
+      res.status(400).json({ error: 'No active verification code found. Please request a new code.' });
+      return;
+    }
+    if (Date.now() > pending.expiresAt) {
+      phoneOtpStore.delete(digits);
+      res.status(400).json({ error: 'Verification code expired. Please request a new code.' });
+      return;
+    }
+    if (pending.attempts >= 5) {
+      phoneOtpStore.delete(digits);
+      res.status(429).json({ error: 'Too many invalid attempts. Please request a new code.' });
+      return;
+    }
+
+    const computed = Buffer.from(hashOtp(parsed.data.code, digits), 'hex');
+    const expected = Buffer.from(pending.codeHash, 'hex');
+    if (computed.length !== expected.length || !crypto.timingSafeEqual(computed, expected)) {
+      pending.attempts += 1;
+      res.status(401).json({ error: 'Invalid verification code. Please check and try again.' });
+      return;
+    }
+
+    phoneOtpStore.delete(digits);
+
+    const state = loadStore();
+    let user = state.users.find((u) => {
+      const uDigits = normalizePhoneDigits(u.phone || '');
+      return uDigits.length >= 10 && (uDigits === digits || uDigits.endsWith(digits.slice(-10)) || digits.endsWith(uDigits.slice(-10)));
+    });
+    const now = new Date().toISOString();
+
+    if (user) {
+      if (user.accountStatus === 'suspended') {
+        res.status(403).json({ error: 'This account has been suspended by an administrator.' });
+        return;
+      }
+      if (portalRole === 'admin' && user.role !== 'admin') {
+        res.status(403).json({ error: 'Access denied. This phone number is not authorized for administrator access.' });
+        return;
+      }
+      if (portalRole === 'student' && user.role === 'admin') {
+        res.status(403).json({ error: 'Please use the Administrator Portal to sign in with an admin account.' });
+        return;
+      }
+    } else {
+      if (portalRole === 'admin') {
+        if (intent !== 'register') {
+          res.status(403).json({ error: 'Access denied. This phone number is not registered as an administrator.' });
+          return;
+        }
+        if (!checkAdminInviteCode(parsed.data.inviteCode)) {
+          res.status(403).json({ error: 'Invalid administrator authorization code.' });
+          return;
+        }
+        const randomPw = hashPassword(crypto.randomBytes(24).toString('hex'));
+        const suffix = digits.slice(-4);
+        user = {
+          id: generateId('usr'),
+          fullName: parsed.data.fullName?.trim() || `Administrator ${suffix}`,
+          email: `admin.phone.${digits}@scholarsync.local`,
+          studentId: `ADM-${new Date().getFullYear()}-${suffix}-${crypto.randomBytes(1).toString('hex').toUpperCase()}`,
+          collegeName: 'Heritage Institute of Technology',
+          department: 'Student Affairs',
+          semester: 0,
+          phone: parsed.data.phone.startsWith('+') ? parsed.data.phone : `+${digits}`,
+          role: 'admin',
+          accountStatus: 'active',
+          emailVerified: true,
+          notificationPrefs: {
+            eventReminders: true,
+            announcements: true,
+            certificates: true,
+            waitlistUpdates: true,
+          },
+          createdAt: now,
+          updatedAt: now,
+          passwordHash: randomPw.hash,
+          passwordSalt: randomPw.salt,
+        };
+        state.users.push(user);
+        appendAuditLog(
+          state,
+          user,
+          'admin.register_phone',
+          'user',
+          user.id,
+          `Administrator account created via phone OTP (${maskPhone(digits)}).`,
+        );
+        saveStore(state);
+        setSessionCookie(res, user.id);
+        res.status(201).json({ user: sanitizeUser(user) });
+        return;
+      }
+      const randomPw = hashPassword(crypto.randomBytes(24).toString('hex'));
+      const suffix = digits.slice(-4);
+      user = {
+        id: generateId('usr'),
+        fullName: parsed.data.fullName?.trim() || `Student ${suffix}`,
+        email: `phone.${digits}@scholarsync.local`,
+        studentId: `PH-${new Date().getFullYear()}-${suffix}-${crypto.randomBytes(1).toString('hex').toUpperCase()}`,
+        collegeName: 'Heritage Institute of Technology',
+        department: 'Computer Science',
+        semester: 1,
+        phone: parsed.data.phone.startsWith('+') ? parsed.data.phone : `+${digits}`,
+        role: 'student', // Always assigns student role on phone OTP sign-in.
+        accountStatus: 'active',
+        emailVerified: false,
+        notificationPrefs: {
+          eventReminders: true,
+          announcements: true,
+          certificates: true,
+          waitlistUpdates: true,
+        },
+        createdAt: now,
+        updatedAt: now,
+        passwordHash: randomPw.hash,
+        passwordSalt: randomPw.salt,
+      };
+      state.users.push(user);
+      pushNotification(
+        state,
+        user.id,
+        'Welcome to ScholarSync',
+        'Signed in with your phone number. Please update your full name, email, USN, and department in Profile settings.',
+        'announcement',
+        '/student/profile',
+      );
+      saveStore(state);
+    }
+
     setSessionCookie(res, user.id);
     res.json({ user: sanitizeUser(user) });
   });
@@ -529,22 +1227,72 @@ async function createApp(): Promise<express.Express> {
   });
 
   app.post('/api/auth/forgot-password', (req, res) => {
-    const schema = z.object({ email: z.string().trim().email('Enter a valid email address.') });
+    const schema = z.object({
+      channel: z.enum(['email', 'phone']).optional(),
+      email: z.string().trim().email('Enter a valid email address.').optional(),
+      phone: z.string().trim().min(8).max(20).optional(),
+    });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
       sendZodError(res, parsed.error);
       return;
     }
-    // Always respond generically to avoid user enumeration.
+
+    const channel = parsed.data.channel || (parsed.data.phone ? 'phone' : 'email');
+    let resetKey = '';
+    let maskedTarget = '';
+    if (channel === 'phone') {
+      const digits = normalizePhoneDigits(parsed.data.phone || '');
+      if (digits.length < 10 || digits.length > 15) {
+        res.status(400).json({ error: 'Enter a valid mobile phone number (10–15 digits).' });
+        return;
+      }
+      resetKey = `phone:${digits}`;
+      maskedTarget = maskPhone(digits);
+    } else {
+      if (!parsed.data.email) {
+        res.status(400).json({ error: 'Enter a valid email address.' });
+        return;
+      }
+      const lower = parsed.data.email.toLowerCase();
+      resetKey = `email:${lower}`;
+      maskedTarget = maskEmail(lower);
+    }
+
+    const now = Date.now();
+    const existing = passwordResetOtps.get(resetKey);
+    if (existing && now - existing.lastSentAt < 25_000) {
+      const waitSec = Math.ceil((25_000 - (now - existing.lastSentAt)) / 1000);
+      res.status(429).json({ error: `Please wait ${waitSec}s before requesting another reset code.` });
+      return;
+    }
+
+    const code = String(crypto.randomInt(100000, 1000000));
+    passwordResetOtps.set(resetKey, {
+      codeHash: hashOtp(code, `reset:${resetKey}`),
+      expiresAt: now + 10 * 60 * 1000,
+      attempts: 0,
+      lastSentAt: now,
+    });
+
+    // Always respond generically to avoid user enumeration while surfacing preview code cleanly.
     res.json({
-      message: 'If an account matches that email, a preview password reset link has been prepared.',
-      demoResetToken: 'PREVIEW-RESET-TOKEN',
+      ok: true,
+      channel,
+      maskedTarget,
+      expiresInSeconds: 600,
+      message: `If an account matches ${maskedTarget}, a 6-digit password reset code has been prepared.`,
+      // Preview mode only: no external SMTP/SMS gateway is connected in this environment.
+      previewOtp: code,
     });
   });
 
   app.post('/api/auth/reset-password', (req, res) => {
     const schema = z.object({
-      email: z.string().trim().email('Enter a valid email address.'),
+      channel: z.enum(['email', 'phone']).optional(),
+      email: z.string().trim().email('Enter a valid email address.').optional(),
+      phone: z.string().trim().min(8).max(20).optional(),
+      code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit verification code.'),
       newPassword: z.string().min(6, 'Password must be at least 6 characters.').max(100),
     });
     const parsed = schema.safeParse(req.body);
@@ -552,16 +1300,74 @@ async function createApp(): Promise<express.Express> {
       sendZodError(res, parsed.error);
       return;
     }
+
+    const channel = parsed.data.channel || (parsed.data.phone ? 'phone' : 'email');
+    let resetKey = '';
+    const phoneDigits = normalizePhoneDigits(parsed.data.phone || '');
+    const lowerEmail = (parsed.data.email || '').toLowerCase();
+
+    if (channel === 'phone') {
+      if (phoneDigits.length < 10) {
+        res.status(400).json({ error: 'Enter a valid mobile phone number.' });
+        return;
+      }
+      resetKey = `phone:${phoneDigits}`;
+    } else {
+      if (!lowerEmail) {
+        res.status(400).json({ error: 'Enter a valid email address.' });
+        return;
+      }
+      resetKey = `email:${lowerEmail}`;
+    }
+
+    const pending = passwordResetOtps.get(resetKey);
+    if (!pending) {
+      res.status(400).json({ error: 'No active reset code found. Please request a new code first.' });
+      return;
+    }
+    if (Date.now() > pending.expiresAt) {
+      passwordResetOtps.delete(resetKey);
+      res.status(400).json({ error: 'Reset code expired. Please request a new code.' });
+      return;
+    }
+    if (pending.attempts >= 5) {
+      passwordResetOtps.delete(resetKey);
+      res.status(429).json({ error: 'Too many invalid attempts. Please request a new reset code.' });
+      return;
+    }
+
+    const computed = Buffer.from(hashOtp(parsed.data.code, `reset:${resetKey}`), 'hex');
+    const expected = Buffer.from(pending.codeHash, 'hex');
+    if (computed.length !== expected.length || !crypto.timingSafeEqual(computed, expected)) {
+      pending.attempts += 1;
+      res.status(401).json({ error: 'Invalid 6-digit reset code. Please check and try again.' });
+      return;
+    }
+
+    passwordResetOtps.delete(resetKey);
+
     const state = loadStore();
-    const user = state.users.find((u) => u.email.toLowerCase() === parsed.data.email.toLowerCase());
-    if (user && user.role === 'student') {
+    const user =
+      channel === 'phone'
+        ? state.users.find((u) => {
+            const uDigits = normalizePhoneDigits(u.phone || '');
+            return (
+              uDigits.length >= 10 &&
+              (uDigits === phoneDigits ||
+                uDigits.endsWith(phoneDigits.slice(-10)) ||
+                phoneDigits.endsWith(uDigits.slice(-10)))
+            );
+          })
+        : state.users.find((u) => u.email.toLowerCase() === lowerEmail);
+
+    if (user && user.accountStatus !== 'suspended') {
       const pw = hashPassword(parsed.data.newPassword);
       user.passwordHash = pw.hash;
       user.passwordSalt = pw.salt;
       user.updatedAt = new Date().toISOString();
       saveStore(state);
     }
-    res.json({ message: 'Password updated for eligible student account.' });
+    res.json({ ok: true, message: 'Password updated successfully. You may sign in now.' });
   });
 
   app.post('/api/auth/verify-email', requireAuth, (_req, res) => {

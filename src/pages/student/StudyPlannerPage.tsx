@@ -152,7 +152,7 @@ export function StudyPlannerPage() {
           <p className="text-xs text-ink-muted tabular-nums">
             {completed} of {tasks.length} tasks completed
           </p>
-          <div className="mt-3 rounded-lg bg-[#F9F0E5] dark:bg-[#361A1F] border border-[#E7C9A9] dark:border-[#61333A] p-3 text-xs text-ink-secondary">
+          <div className="mt-3 rounded-lg bg-[#F9F0E5] dark:bg-[#181818] border border-[#E7C9A9] dark:border-[#363636] p-3 text-xs text-ink-secondary">
             {pct === 100
               ? 'All event prep goals completed. You are all set for your upcoming campus events!'
               : pct >= 50

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { apiRequest } from '../lib/api.ts';
+import { signOutFirebase } from '../lib/firebaseAuth.ts';
 import type { UserProfile } from '../types.ts';
 
 interface AuthContextValue {
@@ -35,7 +36,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     try {
-      await apiRequest('/api/auth/logout', { method: 'POST' });
+      await Promise.allSettled([
+        apiRequest('/api/auth/logout', { method: 'POST' }),
+        signOutFirebase(),
+      ]);
     } finally {
       setUser(null);
     }

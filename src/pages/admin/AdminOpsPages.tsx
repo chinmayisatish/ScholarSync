@@ -594,7 +594,7 @@ export function AdminSettingsPage() {
         </button>
       </div>
 
-      <div className="rounded-xl border border-[#E7C9A9] dark:border-[#61333A] bg-[#F9F0E5] dark:bg-[#361A1F] p-5 text-xs text-ink-secondary leading-relaxed">
+      <div className="rounded-xl border border-[#E7C9A9] dark:border-[#363636] bg-[#F9F0E5] dark:bg-[#181818] p-5 text-xs text-ink-secondary leading-relaxed">
         <p className="font-semibold text-ink mb-1">Storage Notice</p>
         This preview persists records to a local file-backed JSON store (`data/store.json`) with salted scrypt password hashing and HTTP-only signed session cookies. To deploy against production PostgreSQL, configure external credentials in `.env` as documented in `/docs`.
       </div>

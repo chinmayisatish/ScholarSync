@@ -260,9 +260,9 @@ export function AdminAttendancePage() {
             <div
               className={`rounded-xl border p-4 flex items-start gap-3 ${
                 feedback.type === 'success'
-                  ? 'border-[#6B0F1A] bg-[#FAF0F1] dark:bg-[#361A1F] text-[#6B0F1A] dark:text-[#E7C9A9]'
+                  ? 'border-[#6B0F1A] bg-[#FAF0F1] dark:bg-[#181818] text-[#6B0F1A] dark:text-[#E7C9A9]'
                   : feedback.type === 'duplicate'
-                    ? 'border-[#C8A27B] bg-[#F9F0E5] dark:bg-[#35191D] text-[#3E1F1F] dark:text-[#E7C9A9]'
+                    ? 'border-[#C8A27B] bg-[#F9F0E5] dark:bg-[#1A1A1A] text-[#3E1F1F] dark:text-[#E7C9A9]'
                     : 'border-[#D17B8F] bg-[#530A13] text-[#F8EFE6]'
               }`}
             >

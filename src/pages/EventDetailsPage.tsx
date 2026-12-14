@@ -251,7 +251,7 @@ export function EventDetailsPage({ inPortal = false }: { inPortal?: boolean }) {
                 </>
               ) : isWaitlisted ? (
                 <>
-                  <div className="rounded-lg bg-[#F7E8EC] dark:bg-[#361A1F] border border-[#D17B8F]/40 px-4 py-2.5 text-center text-xs font-semibold text-[#6B0F1A] dark:text-[#E5B2BE]">
+                  <div className="rounded-lg bg-[#F7E8EC] dark:bg-[#181818] border border-[#D17B8F]/40 px-4 py-2.5 text-center text-xs font-semibold text-[#6B0F1A] dark:text-[#E5B2BE]">
                     On Waitlist ({registration.registrationCode})
                   </div>
                   <button
@@ -298,7 +298,7 @@ export function EventDetailsPage({ inPortal = false }: { inPortal?: boolean }) {
                   onClick={handleToggleSave}
                   className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
                     isSaved
-                      ? 'border-[#6B0F1A] bg-[#FAF0F1] dark:bg-[#361A1F] text-[#6B0F1A] dark:text-[#E7C9A9]'
+                      ? 'border-[#6B0F1A] bg-[#FAF0F1] dark:bg-[#181818] text-[#6B0F1A] dark:text-[#E7C9A9]'
                       : 'border-hairline text-ink-secondary hover:bg-surface-muted'
                   }`}
                 >

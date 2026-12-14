@@ -43,7 +43,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               toast.variant === 'error'
                 ? 'bg-[#530A13] text-[#F8EFE6] border-[#D17B8F]/40'
                 : toast.variant === 'info'
-                  ? 'bg-[#F9F0E5] dark:bg-[#2B1519] text-[#3E1F1F] dark:text-[#F8EFE6] border-[#E7C9A9] dark:border-[#61333A]'
+                  ? 'bg-[#F9F0E5] dark:bg-[#0E0E0E] text-[#3E1F1F] dark:text-[#F8EFE6] border-[#E7C9A9] dark:border-[#363636]'
                   : 'bg-[#6B0F1A] text-[#F8EFE6] border-[#E7C9A9]/40'
             }`}
           >

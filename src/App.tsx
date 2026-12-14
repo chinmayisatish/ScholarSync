@@ -13,6 +13,7 @@ import { ThemeProvider } from './context/ThemeContext.tsx';
 import { ToastProvider } from './context/ToastContext.tsx';
 import {
   AdminLoginPage,
+  AdminRegisterPage,
   ForgotPasswordPage,
   PortalSelectionPage,
   ResetPasswordPage,
@@ -107,6 +108,7 @@ export default function App() {
               <Route path="/login/student" element={<StudentLoginPage />} />
               <Route path="/register" element={<StudentRegisterPage />} />
               <Route path="/login/admin" element={<AdminLoginPage />} />
+              <Route path="/register/admin" element={<AdminRegisterPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/verify-email" element={<VerifyEmailPage />} />

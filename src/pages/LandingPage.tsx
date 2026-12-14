@@ -41,7 +41,7 @@ const FAQS = [
   },
   {
     q: 'Can students register as administrators?',
-    a: 'No. Public registration creates student accounts only. Administrator privileges are provisioned securely and enforced on every backend route.',
+    a: 'No. Student registration creates student accounts only. Administrator accounts are created separately through the Administrator Portal with OTP verification (and an authorization code when enabled) and every action is audit-logged.',
   },
 ];
 
@@ -358,7 +358,7 @@ export function LandingPage() {
                 to={`/events?category=${cat.id}`}
                 className="group rounded-xl border border-hairline bg-surface p-6 transition-colors hover:border-[#6B0F1A]/50 dark:hover:border-[#E7C9A9]/50"
               >
-                <div className="w-11 h-11 rounded-lg bg-[#FAF0F1] dark:bg-[#361A1F] text-[#6B0F1A] dark:text-[#E7C9A9] flex items-center justify-center">
+                <div className="w-11 h-11 rounded-lg bg-[#FAF0F1] dark:bg-[#181818] text-[#6B0F1A] dark:text-[#E7C9A9] flex items-center justify-center">
                   <Icon className="w-5 h-5" />
                 </div>
                 <h3 className="mt-4 font-editorial text-xl font-semibold text-ink group-hover:text-[#6B0F1A] dark:group-hover:text-[#E5B2BE] transition-colors">
@@ -424,7 +424,7 @@ export function LandingPage() {
             const Icon = item.icon;
             return (
               <div key={item.title} className="rounded-xl border border-hairline bg-surface-soft p-6 text-center">
-                <div className="mx-auto w-12 h-12 rounded-xl bg-[#FAF0F1] dark:bg-[#361A1F] text-[#6B0F1A] dark:text-[#E7C9A9] flex items-center justify-center">
+                <div className="mx-auto w-12 h-12 rounded-xl bg-[#FAF0F1] dark:bg-[#181818] text-[#6B0F1A] dark:text-[#E7C9A9] flex items-center justify-center">
                   <Icon className="w-6 h-6" />
                 </div>
                 <h3 className="mt-4 font-sans text-sm font-bold text-ink leading-snug">{item.title}</h3>

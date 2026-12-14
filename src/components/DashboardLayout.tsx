@@ -119,7 +119,7 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
   };
 
   const renderNav = (isCollapsed: boolean) => (
-    <div className="flex flex-col h-full bg-[#6B0F1A] dark:bg-[#16090B] text-[#F8EFE6]">
+    <div className="flex flex-col h-full bg-[#6B0F1A] dark:bg-[#0A0A0A] text-[#F8EFE6]">
       <div className={`h-[68px] flex items-center border-b border-[#F8EFE6]/12 shrink-0 ${isCollapsed ? 'justify-center px-2' : 'justify-between px-5'}`}>
         <Link to="/" aria-label="ScholarSync home" className="min-w-0">
           <ScholarSyncLogo variant="dark" compact iconOnly={isCollapsed} />

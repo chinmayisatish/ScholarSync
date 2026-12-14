@@ -58,17 +58,17 @@
 }
 
 .dark {
-  --bg-canvas: #1D0D10;
-  --bg-surface: #2B1519;
-  --bg-surface-soft: #241114;
-  --bg-surface-muted: #361A1F;
-  --bg-sidebar: #16090B;
-  --bg-sidebar-deep: #0F0507;
+  --bg-canvas: #000000;
+  --bg-surface: #0E0E0E;
+  --bg-surface-soft: #141414;
+  --bg-surface-muted: #1C1C1C;
+  --bg-sidebar: #0A0A0A;
+  --bg-sidebar-deep: #050505;
   --text-primary: #F8EFE6;
   --text-secondary: #E7C9A9;
-  --text-muted: #C6A2A7;
-  --border-hairline: #49252A;
-  --border-strong: #61333A;
+  --text-muted: #B8ABA5;
+  --border-hairline: #242424;
+  --border-strong: #363636;
   --accent-burgundy: #D17B8F;
   --accent-rose: #E5B2BE;
   --accent-champagne: #E7C9A9;

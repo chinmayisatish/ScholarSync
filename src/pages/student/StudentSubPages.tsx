@@ -153,7 +153,7 @@ export function NotificationsPage() {
             <div
               key={n.id}
               className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                n.isRead ? 'bg-surface' : 'bg-[#FAF0F1]/70 dark:bg-[#361A1F]/60'
+                n.isRead ? 'bg-surface' : 'bg-[#FAF0F1]/70 dark:bg-[#181818]/60'
               }`}
             >
               <div className="min-w-0 space-y-1">

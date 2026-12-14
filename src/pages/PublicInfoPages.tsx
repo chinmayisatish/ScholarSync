@@ -222,7 +222,7 @@ export function AccessDeniedPage() {
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-4 py-16">
       <div className="max-w-md w-full rounded-2xl border border-hairline bg-surface p-8 text-center space-y-4">
-        <div className="mx-auto w-14 h-14 rounded-full bg-[#FAF0F1] dark:bg-[#361A1F] text-[#6B0F1A] dark:text-[#E5B2BE] flex items-center justify-center">
+        <div className="mx-auto w-14 h-14 rounded-full bg-[#FAF0F1] dark:bg-[#181818] text-[#6B0F1A] dark:text-[#E5B2BE] flex items-center justify-center">
           <ShieldAlert className="w-7 h-7" />
         </div>
         <h1 className="font-editorial text-3xl font-bold text-ink">Access Denied</h1>

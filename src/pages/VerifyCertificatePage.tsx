@@ -143,7 +143,7 @@ export function VerifyCertificatePage() {
       )}
 
       {result && result.certificate && !result.verified && (
-        <div className="rounded-xl border border-[#D17B8F] bg-[#FAF0F1] dark:bg-[#2B1519] p-6 space-y-2">
+        <div className="rounded-xl border border-[#D17B8F] bg-[#FAF0F1] dark:bg-[#0E0E0E] p-6 space-y-2">
           <div className="flex items-center gap-2.5 text-[#6B0F1A] dark:text-[#E5B2BE]">
             <ShieldAlert className="w-5 h-5" />
             <h2 className="font-editorial text-lg font-semibold">Certificate Revoked</h2>
