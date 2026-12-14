@@ -1,0 +1,1280 @@
+# PRODUCT REQUIREMENTS DOCUMENT
+
+**Product Name:** ScholarSync  
+**Project Type:** Software Engineering Mini Project  
+**Version:** 1.0  
+**Platform:** Full-Stack Web Application  
+**Domain:** Education and Event Management  
+**Tagline:** Learn. Connect. Participate. Grow.
+
+---
+
+## 1. Executive summary
+
+ScholarSync is a centralized academic event management platform designed to simplify the planning, organization, discovery, registration and management of educational events.
+
+The application provides separate portals for students and administrators. Students can discover academic events, register, receive digital event passes, manage study schedules and download certificates. Administrators can create events, manage registrations, monitor attendance and generate reports.
+
+The platform combines modern UI/UX design with secure authentication, real-time data updates and persistent database storage.
+
+## 2. Problem statement
+
+Educational institutions often use WhatsApp groups, Google Forms, spreadsheets and notice boards to manage academic events.
+
+These traditional methods create several challenges:
+
+- Students miss important event announcements.
+- Event information is scattered across different platforms.
+- Manual registration is time-consuming.
+- Duplicate registrations occur.
+- Event capacity is difficult to manage.
+- Attendance tracking requires manual effort.
+- Certificate distribution is inefficient.
+- Administrators lack centralized analytics.
+- Students cannot easily track their participation history.
+
+ScholarSync solves these problems through a single integrated digital platform.
+
+## 3. Product vision
+
+To build a modern, reliable and user-friendly academic event management ecosystem that improves student participation and simplifies administrative operations.
+
+## 4. Product objectives
+
+- Centralize academic event information.
+- Provide secure student and administrator authentication.
+- Simplify event creation and registration.
+- Prevent duplicate registrations and overbooking.
+- Digitize attendance using QR codes.
+- Generate downloadable and verifiable certificates.
+- Provide event calendars and study planning.
+- Deliver administrative analytics and reports.
+- Maintain secure and persistent records.
+- Provide an excellent user experience across devices.
+
+## 5. Target users
+
+### 5.1 Students
+
+Students who want to discover, register for and participate in educational events.
+
+### 5.2 Administrators
+
+Authorized faculty members, department coordinators and event organizers responsible for managing academic activities.
+
+### 5.3 Public visitors
+
+Unauthenticated users who can explore publicly available events and learn about the platform.
+
+## 6. Product scope
+
+The system supports the following academic events:
+
+- Workshops
+- Seminars
+- Hackathons
+- Coding competitions
+- Study group sessions
+- Guest lectures
+- Webinars
+- Technical conferences
+- Project exhibitions
+- Placement training
+- Career guidance sessions
+- Examination preparation sessions
+
+## 7. Technology stack
+
+| Component | Technology |
+|---|---|
+| Frontend | React.js and TypeScript |
+| Build tool | Vite |
+| Styling | Tailwind CSS |
+| UI components | shadcn/ui |
+| Animations | Framer Motion |
+| Icons | Lucide React |
+| Routing | React Router |
+| Backend | Node.js and Express.js |
+| Database | PostgreSQL |
+| Database platform | Supabase |
+| Authentication | Supabase Auth |
+| Authorization | Role-Based Access Control |
+| File storage | Supabase Storage |
+| Data visualization | Recharts |
+| Calendar | FullCalendar |
+| QR code generation | QRCode |
+| Certificate generation | jsPDF |
+| Validation | Zod and React Hook Form |
+| State and API management | TanStack Query |
+| Unit testing | Vitest |
+| End-to-end testing | Playwright |
+| Version control | Git and GitHub |
+| Frontend deployment | Vercel |
+| Backend deployment | Railway |
+
+## 8. UI/UX design requirements
+
+The application must be designed by following professional UI/UX principles and modern product design standards.
+
+The interface should feel like a premium educational SaaS platform rather than a traditional college management website.
+
+### 8.1 Colour grading
+
+Light mode:
+
+| Colour | Hex code | Purpose |
+|---|---|---|
+| Warm Ivory | #F8F7F2 | Main background |
+| Ink Black | #171717 | Primary text |
+| Burnt Orange | #EA580C | Primary accent |
+| Forest Green | #166534 | Success and secondary accent |
+| Soft Peach | #FFEDD5 | Highlight backgrounds |
+| Pure White | #FFFFFF | Cards |
+| Muted Grey | #737373 | Secondary text |
+| Light Grey | #E5E7EB | Borders |
+| Red | #DC2626 | Errors |
+
+Dark mode:
+
+| Colour | Hex code |
+|---|---|
+| Background | #111110 |
+| Card background | #1C1C1A |
+| Primary text | #F5F5F4 |
+| Orange accent | #FB923C |
+| Secondary text | #A8A29E |
+| Borders | #30302E |
+
+Maintain accessible colour contrast throughout the application.
+
+### 8.2 Typography
+
+- Headings: Manrope or Plus Jakarta Sans.
+- Body text: Inter.
+- Clear visual hierarchy.
+- Large editorial landing page headlines.
+- Consistent font weights and spacing.
+- Readable dashboard content.
+
+### 8.3 Design principles
+
+- Professional colour grading.
+- Consistent 8-point spacing system.
+- Modern editorial layouts.
+- Responsive grids.
+- Subtle shadows.
+- High-quality academic imagery.
+- Meaningful illustrations.
+- Consistent icons.
+- Smooth microinteractions.
+- Accessible forms.
+- Loading skeletons.
+- Helpful empty states.
+- Clear error messages.
+- Light and dark mode.
+- Minimal visual clutter.
+
+Avoid generic AI-generated designs, excessive glassmorphism, unnecessary gradients, purple glowing cards and repetitive dashboard layouts.
+
+## 9. Landing page requirements
+
+The landing page must provide a premium, visually engaging introduction to the platform.
+
+### 9.1 Navigation bar
+
+Include:
+
+- ScholarSync logo
+- Home
+- Explore Events
+- Calendar
+- About Us
+- Contact
+- Login
+- Get Started
+- Theme toggle
+
+The navigation bar should remain accessible while scrolling.
+
+### 9.2 Hero section
+
+Headline:
+
+**Your Next Opportunity Starts Here.**
+
+Description:
+
+Discover academic events, connect with passionate learners and make every learning opportunity count.
+
+Primary button: Explore Events.
+
+Secondary button: Join ScholarSync.
+
+Include professional illustrations or photographs of students collaborating, attending workshops and participating in academic activities.
+
+Use subtle parallax and scroll-based animations.
+
+### 9.3 Upcoming events
+
+Display event cards containing:
+
+- Event image
+- Event title
+- Category
+- Date
+- Time
+- Venue
+- Organizer
+- Available seats
+- Registration status
+- View Details button
+
+### 9.4 Event categories
+
+Display interactive categories for workshops, seminars, hackathons, coding competitions, webinars and study sessions.
+
+### 9.5 How it works
+
+1. Discover an academic event.
+2. Register and receive a digital pass.
+3. Attend the event.
+4. Receive a certificate when eligible.
+
+### 9.6 Platform statistics
+
+Display database-backed statistics:
+
+- Total events
+- Registered students
+- Completed events
+- Certificates issued
+
+### 9.7 Additional sections
+
+- Featured events
+- Upcoming event calendar
+- Platform benefits
+- Frequently asked questions
+- Contact section
+- Final call to action
+- Footer
+- Privacy policy
+- Terms and conditions
+
+## 10. Authentication and authorization
+
+The application must support two authenticated roles:
+
+- Student/User
+- Administrator
+
+### 10.1 Login selection page
+
+Create a professional login selection page with two visually distinct options:
+
+- Student Portal
+- Administrator Portal
+
+### 10.2 Student registration
+
+Required information:
+
+- Full name
+- Email address
+- Password
+- Confirm password
+- College name
+- Student ID or USN
+- Department
+- Semester
+
+Phone number and profile picture may be optional.
+
+### 10.3 Student login
+
+Features:
+
+- Email and password login
+- Google OAuth when configured
+- Forgot password
+- Reset password
+- Email verification
+- Show/hide password
+- Session persistence
+- Secure logout
+
+### 10.4 Administrator login
+
+Provide a dedicated administrator login page.
+
+Administrators must be provisioned through a secure owner-controlled process.
+
+Public administrator registration must not be permitted.
+
+Students must not be able to access administrative pages or APIs.
+
+All permissions must be enforced through backend authorization and database security policies.
+
+## 11. Student portal
+
+### 11.1 Student dashboard
+
+Display:
+
+- Personalized welcome message
+- Upcoming registered events
+- Total registrations
+- Completed events
+- Certificates earned
+- Weekly activity
+- Recommended events
+- Upcoming deadlines
+- Calendar preview
+- Recent notifications
+
+### 11.2 Student sidebar
+
+- Dashboard
+- Explore Events
+- My Registrations
+- Event Calendar
+- Study Planner
+- Saved Events
+- My Certificates
+- Notifications
+- Profile
+- Settings
+- Logout
+
+### 11.3 Event discovery
+
+Students must be able to:
+
+- Search events.
+- Filter by category.
+- Filter by department.
+- Filter by date.
+- Filter online and offline events.
+- Filter free and paid events.
+- Sort by upcoming and recently published events.
+- Save events.
+- Switch between grid and list views.
+
+### 11.4 Event details page
+
+Display:
+
+- Event banner
+- Event title
+- Description
+- Objectives
+- Organizer
+- Speaker information
+- Agenda
+- Eligibility
+- Date and time
+- Venue
+- Registration deadline
+- Maximum capacity
+- Available seats
+- Event price in INR
+- Registration button
+- Save button
+- Share button
+
+Private online meeting links must only be visible to authorized registered participants.
+
+### 11.5 Event registration
+
+The registration process must:
+
+1. Verify student authentication.
+2. Check student eligibility.
+3. Check the registration deadline.
+4. Check available seats.
+5. Prevent duplicate registrations.
+6. Create a registration record.
+7. Generate a unique registration ID.
+8. Generate a QR-based event pass.
+9. Update available seats.
+10. Send an in-app confirmation notification.
+
+Registration must use an atomic database operation to prevent overbooking.
+
+### 11.6 My registrations
+
+Display registrations under:
+
+- Upcoming
+- Completed
+- Cancelled
+- Waitlisted
+
+Students can view registration details, access digital passes and cancel registrations according to event policies.
+
+### 11.7 Event calendar
+
+Provide:
+
+- Monthly view
+- Weekly view
+- Daily view
+- Colour-coded event categories
+- Registered event indicators
+- Event detail popovers
+- Calendar export using ICS files
+
+### 11.8 Study planner
+
+Students can:
+
+- Create study tasks.
+- Set deadlines.
+- Set priorities.
+- Edit and delete tasks.
+- Mark tasks as completed.
+- Link tasks to events.
+- Track study progress.
+
+### 11.9 Digital event pass
+
+Each confirmed registration must include:
+
+- Student name
+- Event name
+- Registration ID
+- Event date
+- Venue
+- Unique QR code
+- Registration status
+
+### 11.10 Certificates
+
+Eligible students can view and download PDF certificates.
+
+Each certificate must contain:
+
+- Student name
+- Event name
+- Completion date
+- Organizer name
+- Unique certificate ID
+- Verification QR code
+
+### 11.11 Notifications
+
+Provide notifications for:
+
+- Registration confirmation
+- Event reminders
+- Event cancellation
+- Event rescheduling
+- Waitlist promotion
+- Certificate availability
+- Administrative announcements
+
+Support read and unread notification states.
+
+### 11.12 Student profile
+
+Students can manage:
+
+- Name
+- Profile picture
+- Department
+- Semester
+- Contact information
+- Password
+- Notification preferences
+- Theme preferences
+
+Students must not be able to modify their own account roles.
+
+## 12. Administrator portal
+
+### 12.1 Admin dashboard
+
+Display:
+
+- Total students
+- Total events
+- Upcoming events
+- Completed events
+- Total registrations
+- Attendance percentage
+- Monthly registration trends
+- Event category distribution
+- Recent administrative activity
+
+Use interactive charts with meaningful labels and date filters.
+
+### 12.2 Admin sidebar
+
+- Dashboard
+- Manage Events
+- Create Event
+- Manage Students
+- Registrations
+- Attendance
+- Certificates
+- Calendar
+- Announcements
+- Reports
+- Audit Logs
+- Settings
+- Logout
+
+### 12.3 Event management
+
+Administrators can:
+
+- Create events.
+- Edit events.
+- Save drafts.
+- Preview events.
+- Publish events.
+- Reschedule events.
+- Cancel events.
+- Archive events.
+- Upload event images.
+- Configure capacity.
+- Configure registration deadlines.
+- Enable waitlists.
+
+### 12.4 Event creation form
+
+Include:
+
+- Event title
+- Category
+- Description
+- Objectives
+- Department
+- Organizer
+- Speakers
+- Agenda
+- Event date
+- Start time
+- End time
+- Registration deadline
+- Venue
+- Online/offline mode
+- Meeting link
+- Maximum participants
+- Eligibility
+- Free/paid status
+- Price in INR
+- Cover image
+- Certificate availability
+- Cancellation policy
+
+All fields must be validated on the frontend and backend.
+
+### 12.5 Student management
+
+Administrators can:
+
+- View registered students.
+- Search student records.
+- Filter by department and semester.
+- View participation history.
+- Suspend accounts.
+- Reactivate accounts.
+- Export authorized student records.
+
+Administrators must never have access to student passwords.
+
+### 12.6 Registration management
+
+Administrators can:
+
+- View event-wise registrations.
+- Search participants.
+- Filter registration status.
+- Monitor event capacity.
+- Manage waitlists.
+- Cancel registrations with a recorded reason.
+- Export participant lists.
+
+### 12.7 QR attendance management
+
+Administrators can scan digital event passes using a camera or manually enter registration IDs.
+
+The system must verify:
+
+- Registration validity.
+- Event association.
+- Registration status.
+- Valid attendance window.
+- Duplicate attendance.
+
+Store the attendance timestamp and administrator ID.
+
+### 12.8 Certificate management
+
+Administrators can:
+
+- Select completed events.
+- View eligible participants.
+- Issue individual certificates.
+- Generate certificates in bulk.
+- Revoke certificates.
+- View issuance history.
+
+Certificates must only be issued to eligible attendees.
+
+### 12.9 Announcements
+
+Administrators can publish announcements for:
+
+- All students
+- Specific departments
+- Specific event participants
+
+### 12.10 Reports and analytics
+
+Generate reports for:
+
+- Student participation
+- Department-wise participation
+- Monthly registrations
+- Attendance percentage
+- Popular event categories
+- Completed events
+- Certificate issuance
+
+Support CSV exports and printable PDF reports.
+
+### 12.11 Audit logs
+
+Record important administrative actions, including:
+
+- Event creation
+- Event modification
+- Event cancellation
+- Account suspension
+- Attendance changes
+- Certificate issuance
+- Certificate revocation
+
+Each log must include the actor, action, affected record and timestamp.
+
+## 13. Functional requirements
+
+| ID | Requirement | Priority |
+|---|---|---|
+| FR01 | Student registration | Critical |
+| FR02 | Student login | Critical |
+| FR03 | Administrator login | Critical |
+| FR04 | Role-based authorization | Critical |
+| FR05 | Event creation | Critical |
+| FR06 | Event editing | Critical |
+| FR07 | Event publication | Critical |
+| FR08 | Event search and filtering | High |
+| FR09 | Student event registration | Critical |
+| FR10 | Duplicate registration prevention | Critical |
+| FR11 | Event capacity management | Critical |
+| FR12 | Registration cancellation | High |
+| FR13 | QR pass generation | High |
+| FR14 | Attendance verification | High |
+| FR15 | Certificate generation | High |
+| FR16 | Event calendar | High |
+| FR17 | Study planner | Medium |
+| FR18 | Notifications | High |
+| FR19 | Administrative analytics | High |
+| FR20 | Report generation | Medium |
+| FR21 | Profile management | High |
+| FR22 | Waitlist management | Medium |
+| FR23 | Saved events | Medium |
+| FR24 | Audit logs | High |
+| FR25 | Light and dark mode | Medium |
+
+## 14. Non-functional requirements
+
+### Performance
+
+- Target normal page loading within three seconds under reasonable network conditions.
+- Optimize images and frontend assets.
+- Use pagination for large datasets.
+- Minimize unnecessary API requests.
+- Optimize database queries.
+
+### Security
+
+- Secure authentication.
+- Server-side authorization.
+- Database Row Level Security.
+- Input validation.
+- API rate limiting.
+- Secure file uploads.
+- Protection against SQL injection.
+- Protection against cross-site scripting.
+- Secure credential management.
+- No hardcoded administrator passwords.
+
+### Usability
+
+- Intuitive navigation.
+- Consistent design.
+- Clear feedback.
+- Responsive interfaces.
+- Accessible forms.
+- Helpful validation messages.
+
+### Reliability
+
+- Persistent database storage.
+- Transactional registration management.
+- Consistent attendance records.
+- Graceful error handling.
+- Backup and recovery procedures.
+
+### Maintainability
+
+- Modular architecture.
+- Reusable components.
+- Clean code.
+- TypeScript type safety.
+- Documented APIs.
+- Automated tests.
+
+### Scalability
+
+The system should support growing numbers of students, administrators, events and registrations without major architectural changes.
+
+### Accessibility
+
+Target WCAG 2.2 AA accessibility principles, including keyboard navigation, readable contrast, descriptive labels and reduced-motion support.
+
+## 15. Database requirements
+
+Use PostgreSQL with normalized tables, primary keys, foreign keys, indexes and constraints.
+
+### Profiles table
+
+- id
+- full_name
+- email
+- student_id
+- college_name
+- department
+- semester
+- phone
+- avatar_url
+- role
+- account_status
+- created_at
+- updated_at
+
+### Categories table
+
+- id
+- name
+- description
+- icon
+- created_at
+
+### Events table
+
+- id
+- title
+- slug
+- description
+- objectives
+- category_id
+- department
+- organizer
+- speaker_details
+- agenda
+- cover_image_url
+- start_at
+- end_at
+- registration_deadline
+- venue
+- event_mode
+- meeting_link
+- capacity
+- eligibility
+- price
+- status
+- waitlist_enabled
+- certificate_enabled
+- cancellation_policy
+- created_by
+- created_at
+- updated_at
+
+### Registrations table
+
+- id
+- event_id
+- user_id
+- registration_code
+- status
+- registered_at
+- cancelled_at
+
+### Attendance table
+
+- id
+- registration_id
+- checked_in_at
+- checked_in_by
+- attendance_status
+
+### Certificates table
+
+- id
+- registration_id
+- certificate_code
+- issued_at
+- issued_by
+- certificate_url
+- status
+
+### Saved events table
+
+- id
+- user_id
+- event_id
+- created_at
+
+### Study tasks table
+
+- id
+- user_id
+- event_id
+- title
+- description
+- deadline
+- priority
+- status
+- created_at
+
+### Notifications table
+
+- id
+- user_id
+- title
+- message
+- type
+- is_read
+- created_at
+
+### Announcements table
+
+- id
+- title
+- content
+- target_type
+- target_id
+- created_by
+- created_at
+
+### Audit logs table
+
+- id
+- actor_id
+- action
+- entity_type
+- entity_id
+- metadata
+- created_at
+
+## 16. Database relationships
+
+- One student can have many registrations.
+- One event can have many registrations.
+- One category can contain many events.
+- One administrator can create many events.
+- One registration can have one attendance record.
+- One registration can have one certificate.
+- One student can have many notifications.
+- One student can have many study tasks.
+- Students and events have a many-to-many relationship through registrations.
+
+Enforce unique event and student registration combinations.
+
+Prevent duplicate attendance and certificate records.
+
+## 17. System architecture
+
+Use a three-tier architecture.
+
+### Presentation layer
+
+React.js and TypeScript provide the user interface for students, administrators and public visitors.
+
+### Application layer
+
+Node.js and Express.js handle business logic, API requests, authentication verification, authorization, event registration and attendance processing.
+
+### Data layer
+
+Supabase PostgreSQL stores application records, while Supabase Storage manages event images and certificate files.
+
+Architecture flow:
+
+Student/Admin → React Frontend → Express REST API → Authentication and Authorization → PostgreSQL Database and File Storage.
+
+## 18. API requirements
+
+### Public APIs
+
+- GET /api/events
+- GET /api/events/:id
+- GET /api/categories
+- GET /api/statistics
+- GET /api/certificates/verify/:code
+
+### Student APIs
+
+- GET /api/profile
+- PATCH /api/profile
+- GET /api/dashboard
+- POST /api/events/:id/register
+- POST /api/events/:id/cancel
+- GET /api/registrations
+- GET /api/registrations/:id/pass
+- GET /api/saved-events
+- POST /api/saved-events
+- DELETE /api/saved-events/:id
+- GET /api/study-tasks
+- POST /api/study-tasks
+- PATCH /api/study-tasks/:id
+- DELETE /api/study-tasks/:id
+- GET /api/certificates
+- GET /api/notifications
+- PATCH /api/notifications/:id/read
+
+### Administrator APIs
+
+- GET /api/admin/dashboard
+- GET /api/admin/events
+- POST /api/admin/events
+- PATCH /api/admin/events/:id
+- POST /api/admin/events/:id/publish
+- POST /api/admin/events/:id/cancel
+- GET /api/admin/students
+- PATCH /api/admin/students/:id/status
+- GET /api/admin/registrations
+- POST /api/admin/attendance/check-in
+- POST /api/admin/certificates/issue
+- POST /api/admin/certificates/:id/revoke
+- POST /api/admin/announcements
+- GET /api/admin/reports
+- GET /api/admin/audit-logs
+
+All APIs must provide appropriate validation, HTTP status codes and structured error responses.
+
+## 19. User workflows
+
+### Student workflow
+
+Landing Page → Register/Login → Student Dashboard → Explore Events → Select Event → Register → Receive QR Pass → Attend Event → Attendance Verification → Certificate Issuance → Download Certificate.
+
+### Administrator workflow
+
+Admin Login → Admin Dashboard → Create Event → Preview Event → Publish Event → Manage Registrations → Verify Attendance → Issue Certificates → Generate Reports.
+
+### Event lifecycle
+
+Draft → Published → Registration Closed → Ongoing → Completed → Archived.
+
+Cancellation and rescheduling must also be supported.
+
+## 20. Animations and interactions
+
+Use Framer Motion to implement:
+
+- Landing page scroll animations
+- Subtle parallax effects
+- Smooth page transitions
+- Interactive event cards
+- Sidebar animations
+- Animated dashboard statistics
+- Calendar transitions
+- Registration success animation
+- QR pass reveal
+- Certificate celebration
+- Loading skeletons
+- Modal transitions
+
+Animations must not interfere with usability or performance.
+
+## 21. Responsive design requirements
+
+The application must support:
+
+- Mobile phones
+- Tablets
+- Laptops
+- Desktop computers
+
+Test at screen widths of 375px, 768px, 1024px and 1440px.
+
+Ensure there is no horizontal overflow, broken navigation, unreadable text or inaccessible buttons.
+
+## 22. Software development methodology
+
+Follow the Agile software development methodology.
+
+### Sprint 1: Planning and requirement analysis
+
+- Define project scope.
+- Identify stakeholders.
+- Prepare PRD and SRS.
+- Design system architecture.
+
+### Sprint 2: UI/UX and frontend development
+
+- Create design system.
+- Build landing page.
+- Implement responsive layouts.
+- Create student and admin interfaces.
+
+### Sprint 3: Backend and authentication
+
+- Configure PostgreSQL.
+- Implement authentication.
+- Implement role-based authorization.
+- Develop REST APIs.
+
+### Sprint 4: Core event management
+
+- Event creation.
+- Event discovery.
+- Registration.
+- Capacity management.
+- Calendar.
+
+### Sprint 5: Advanced functionality
+
+- QR attendance.
+- Certificates.
+- Notifications.
+- Analytics.
+- Reports.
+
+### Sprint 6: Testing and deployment
+
+- Unit testing.
+- Integration testing.
+- End-to-end testing.
+- Bug fixing.
+- Documentation.
+- Deployment.
+
+## 23. Testing requirements
+
+| Test ID | Test scenario | Expected result |
+|---|---|---|
+| TC01 | Student registration | Account created successfully |
+| TC02 | Valid login | Dashboard opens |
+| TC03 | Invalid login | Error displayed |
+| TC04 | Unauthorized admin access | Access denied |
+| TC05 | Admin creates event | Event stored in database |
+| TC06 | Admin publishes event | Event visible to students |
+| TC07 | Student registers | Registration confirmed |
+| TC08 | Duplicate registration | Request rejected |
+| TC09 | Event capacity reached | Registration blocked or waitlisted |
+| TC10 | Registration deadline passed | Registration rejected |
+| TC11 | Valid QR scan | Attendance recorded |
+| TC12 | Duplicate QR scan | Duplicate rejected |
+| TC13 | Invalid QR scan | Error displayed |
+| TC14 | Certificate issuance | Eligible certificate generated |
+| TC15 | Certificate download | PDF downloaded |
+| TC16 | Event cancellation | Participants notified |
+| TC17 | Mobile responsiveness | Layout works correctly |
+| TC18 | Application restart | Database records retained |
+| TC19 | Concurrent registrations | Capacity not exceeded |
+| TC20 | Student role modification attempt | Request rejected |
+
+Execute automated tests and report actual results.
+
+## 24. Acceptance criteria
+
+The application is considered complete when:
+
+- The landing page is responsive and professionally designed.
+- Student registration and login work with real authentication.
+- Administrator login is securely protected.
+- Administrators can create and publish events.
+- Students can discover and register for events.
+- Duplicate registrations are prevented.
+- Event capacity is enforced.
+- QR passes are generated.
+- Attendance can be verified.
+- Eligible students receive downloadable certificates.
+- Database records persist after restarting the application.
+- Administrative reports use actual stored data.
+- All essential buttons and navigation links work.
+- Unauthorized API requests are rejected.
+- The production build completes successfully.
+- Critical automated tests pass.
+
+## 25. Software Engineering documentation
+
+Create a complete documentation directory containing:
+
+1. Project abstract
+2. Introduction
+3. Problem statement
+4. Existing system
+5. Proposed system
+6. Project objectives
+7. Feasibility study
+8. Software Requirements Specification
+9. Functional requirements
+10. Non-functional requirements
+11. Hardware requirements
+12. Software requirements
+13. Agile methodology
+14. System architecture diagram
+15. Use case diagram
+16. Class diagram
+17. Sequence diagram
+18. Activity diagram
+19. Entity Relationship diagram
+20. Level 0 Data Flow Diagram
+21. Level 1 Data Flow Diagram
+22. Database schema
+23. API documentation
+24. Test cases
+25. Requirement traceability matrix
+26. Implementation details
+27. Results
+28. Future enhancements
+29. Conclusion
+
+Generate valid Mermaid diagrams wherever supported.
+
+## 26. Hardware requirements
+
+Development environment:
+
+- Intel Core i3 or equivalent processor and above
+- Minimum 8 GB RAM recommended
+- 5 GB available storage
+- Internet connection
+
+End-user environment:
+
+- Smartphone, tablet or computer
+- Modern web browser
+- Internet connection
+
+## 27. Software requirements
+
+- Windows, Linux or macOS
+- Visual Studio Code
+- Node.js LTS
+- npm
+- Git
+- PostgreSQL/Supabase
+- Modern web browser
+- Google AI Studio
+- Vercel
+- Railway
+
+## 28. Deployment requirements
+
+- Deploy frontend using Vercel.
+- Deploy backend using Railway.
+- Configure Supabase database and authentication.
+- Use secure environment variables.
+- Configure production CORS.
+- Configure authentication redirect URLs.
+- Enable HTTPS.
+- Provide database migrations.
+- Provide secure administrator setup instructions.
+- Include a complete README.
+- Include an .env.example file.
+
+Do not expose private credentials in frontend code or GitHub.
+
+## 29. Success metrics
+
+Proposed product targets:
+
+- Zero duplicate confirmed registrations.
+- Zero event overbooking.
+- Zero successful unauthorized administrative requests.
+- Accurate attendance records.
+- Successful certificate verification.
+- Responsive layouts across supported devices.
+- Successful completion of all critical end-to-end workflows.
+
+These targets must be verified through testing rather than assumed to have been achieved.
+
+## 30. Future enhancements
+
+- AI-powered event recommendations
+- AI academic study assistant
+- Automated study schedule generation
+- WhatsApp notifications
+- Email reminders
+- Google Calendar synchronization
+- Online payment gateway
+- Multi-college event management
+- Faculty-specific portals
+- Mobile application
+- Gamification and achievement badges
+- Event feedback and ratings
+- Multilingual support
+- AI-powered event report generation
+
+These enhancements are outside the initial mandatory scope unless explicitly implemented.
+
+## 31. Risks and mitigation
+
+| Risk | Mitigation |
+|---|---|
+| Unauthorized administrator access | Server-side role verification |
+| Duplicate registrations | Unique database constraints |
+| Event overbooking | Atomic database transactions |
+| Data loss | Database backups |
+| Invalid attendance | Server-side QR validation |
+| Poor mobile experience | Responsive testing |
+| Credential exposure | Secure environment variables |
+| External service failure | Graceful error handling |
+| Incomplete functionality | Automated acceptance testing |
+
+## 32. Final implementation instructions for Google AI Studio
+
+Act as a senior full-stack developer, professional UI/UX designer, database architect, security engineer and software testing engineer.
+
+Use this PRD as the source of truth for building ScholarSync.
+
+Implement the actual application rather than generating only a design or project plan.
+
+Prioritize:
+
+1. Premium landing page.
+2. Professional design system.
+3. Working student and administrator authentication.
+4. Persistent database integration.
+5. Complete event management.
+6. Student registration.
+7. QR attendance.
+8. Certificate generation.
+9. Administrative analytics.
+10. Software Engineering documentation.
+11. Automated testing.
+12. Deployment readiness.
+
+Do not create fake authentication, fake database integration, nonfunctional buttons, fabricated analytics or placeholder dashboards.
+
+If external credentials are required, clearly identify them and provide setup instructions. A demonstration mode must be explicitly labelled and must not be presented as production functionality.
+
+Test the application in the browser, fix runtime errors, verify both user roles and run the production build.
+
+Provide a final implementation report listing completed features, working routes, database tables, actual test results, build status, configuration requirements and known limitations.
+
+## 33. Conclusion
+
+ScholarSync provides a modern digital solution for managing academic events. It simplifies event organization, student registration, attendance tracking and certificate distribution while improving accessibility, security and administrative efficiency.
+
+The project demonstrates practical applications of Software Engineering principles, full-stack development, database management, system design, authentication, UI/UX design and software testing.
+
+The final application should be suitable for academic evaluation, project exhibitions and real-world educational event management after appropriate production validation.
