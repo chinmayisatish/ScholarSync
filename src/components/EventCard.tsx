@@ -136,7 +136,12 @@ export function EventCard({ event, to, isSaved = false, onToggleSave, view = 'gr
               {isSaved ? 'Saved' : 'Save'}
             </button>
           ) : (
-            <span className="text-xs text-ink-muted truncate max-w-[140px]">{event.organizer}</span>
+            <Link
+              to={`/events?q=${encodeURIComponent(event.organizer)}`}
+              className="text-xs text-ink-muted hover:text-[#6B0F1A] dark:hover:text-[#E7C9A9] hover:underline truncate max-w-[140px]"
+            >
+              {event.organizer}
+            </Link>
           )}
           <Link
             to={to}

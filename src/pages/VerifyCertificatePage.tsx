@@ -8,6 +8,7 @@ interface VerifyResponse {
   verified: boolean;
   certificate?: {
     certificateCode: string;
+    eventId?: string;
     studentName: string;
     studentId: string;
     eventTitle: string;
@@ -124,7 +125,16 @@ export function VerifyCertificatePage() {
             </div>
             <div>
               <p className="text-xs text-ink-muted">Event Completed</p>
-              <p className="font-semibold text-ink">{result.certificate.eventTitle}</p>
+              {result.certificate.eventId ? (
+                <Link
+                  to={`/events/${result.certificate.eventId}`}
+                  className="font-semibold text-[#6B0F1A] dark:text-[#E7C9A9] hover:underline"
+                >
+                  {result.certificate.eventTitle}
+                </Link>
+              ) : (
+                <p className="font-semibold text-ink">{result.certificate.eventTitle}</p>
+              )}
             </div>
             <div>
               <p className="text-xs text-ink-muted">Organizer</p>

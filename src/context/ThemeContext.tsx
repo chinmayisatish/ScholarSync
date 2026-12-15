@@ -12,7 +12,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    const saved = localStorage.getItem('scholarsync_theme');
+    const saved = localStorage.getItem('scholarsync_theme_v2');
     return saved === 'dark' ? 'dark' : 'light';
   });
 
@@ -23,7 +23,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } else {
       root.classList.remove('dark');
     }
-    localStorage.setItem('scholarsync_theme', theme);
+    localStorage.setItem('scholarsync_theme_v2', theme);
   }, [theme]);
 
   const toggleTheme = () => setThemeState((t) => (t === 'light' ? 'dark' : 'light'));

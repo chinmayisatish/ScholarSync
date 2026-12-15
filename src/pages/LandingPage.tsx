@@ -9,6 +9,8 @@ import {
   Code2,
   Compass,
   Layers,
+  LayoutGrid,
+  List,
   Mail,
   MapPin,
   Terminal,
@@ -60,6 +62,8 @@ export function LandingPage() {
   const [categories, setCategories] = useState<EventCategory[]>([]);
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [activeCategory, setActiveCategory] = useState('all');
+  const [timeframe, setTimeframe] = useState<'upcoming' | 'past'>('upcoming');
+  const [feedView, setFeedView] = useState<'timeline' | 'grid'>('timeline');
   const [loading, setLoading] = useState(true);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [contactForm, setContactForm] = useState({ name: '', email: '', subject: '', message: '' });
@@ -80,11 +84,32 @@ export function LandingPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const upcomingEvents = events
-    .filter((e) => e.status === 'published')
-    .filter((e) => activeCategory === 'all' || e.categoryId === activeCategory);
+  const publishedEvents = events.filter((e) => e.status === 'published');
+  const pastEvents = events
+    .filter((e) => e.status === 'completed')
+    .sort((a, b) => new Date(b.startAt).getTime() - new Date(a.startAt).getTime());
 
-  const featuredEvent = events.find((e) => e.featured && e.status === 'published') || events[0];
+  const timeframeEvents = timeframe === 'upcoming' ? publishedEvents : pastEvents;
+  const visibleEvents = timeframeEvents.filter((e) => activeCategory === 'all' || e.categoryId === activeCategory);
+
+  const groupedByDate = visibleEvents.reduce<Array<{ dateKey: string; dateLabel: string; weekday: string; items: AcademicEvent[] }>>((groups, ev) => {
+    const d = new Date(ev.startAt);
+    const dateKey = d.toISOString().slice(0, 10);
+    let group = groups.find((g) => g.dateKey === dateKey);
+    if (!group) {
+      group = {
+        dateKey,
+        dateLabel: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+        weekday: d.toLocaleDateString('en-IN', { weekday: 'long' }),
+        items: [],
+      };
+      groups.push(group);
+    }
+    group.items.push(ev);
+    return groups;
+  }, []);
+
+  const featuredEvent = publishedEvents.find((e) => e.featured) || publishedEvents[0] || events[0];
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,9 +163,22 @@ export function LandingPage() {
                   Join ScholarSync
                 </Link>
               </div>
-              <p className="text-xs text-ink-muted">
-                Learn. Connect. Participate. Grow.
-              </p>
+              {featuredEvent ? (
+                <Link
+                  to={`/events/${featuredEvent.id}`}
+                  className="group inline-flex items-center gap-2 text-xs text-ink-secondary hover:text-[#6B0F1A] dark:hover:text-[#E7C9A9] transition-colors"
+                >
+                  <span className="font-semibold text-[#6B0F1A] dark:text-[#E5B2BE]">Up next:</span>
+                  <span className="underline underline-offset-4 decoration-hairline group-hover:decoration-current">
+                    {featuredEvent.title}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              ) : (
+                <p className="text-xs text-ink-muted">
+                  Learn. Connect. Participate. Grow.
+                </p>
+              )}
             </motion.div>
 
             <motion.div
@@ -149,15 +187,37 @@ export function LandingPage() {
               transition={{ duration: 0.5, delay: 0.08 }}
               className="lg:col-span-7 relative"
             >
-              <div className="relative overflow-hidden rounded-2xl border border-hairline bg-[#530A13] shadow-sm aspect-[16/10]">
+              <Link
+                to={featuredEvent ? `/events/${featuredEvent.id}` : '/events'}
+                aria-label={featuredEvent ? `Open featured event: ${featuredEvent.title}` : 'Explore events'}
+                className="group block relative overflow-hidden rounded-2xl border border-hairline bg-[#530A13] shadow-sm aspect-[16/10]"
+              >
                 <img
-                  src={MEDIA_ASSETS.heroStudentsCollab}
-                  alt="University students collaborating around a laptop in a sunlit campus courtyard"
+                  src={featuredEvent?.coverImageUrl || MEDIA_ASSETS.heroStudentsCollab}
+                  alt={featuredEvent?.title || 'University students collaborating around a laptop in a sunlit campus courtyard'}
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#3E1F1F]/25 via-transparent to-transparent" />
-              </div>
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#231010]/75 via-[#231010]/15 to-transparent" />
+                {featuredEvent && (
+                  <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 flex items-end justify-between gap-4 text-[#F8EFE6]">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold text-[#E7C9A9]">
+                        {featuredEvent.categoryName} · {formatDate(featuredEvent.startAt)} · {formatTime(featuredEvent.startAt)}
+                      </p>
+                      <p className="mt-0.5 font-editorial text-lg sm:text-2xl font-bold leading-tight truncate">
+                        {featuredEvent.title}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[#F8EFE6]/80 truncate">
+                        {featuredEvent.venue} · {featuredEvent.remainingSeats ?? featuredEvent.capacity} seats left
+                      </p>
+                    </div>
+                    <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[#F8EFE6] px-4 py-2 text-xs font-semibold text-[#6B0F1A] group-hover:bg-[#E7C9A9] transition-colors">
+                      View Event <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                )}
+              </Link>
             </motion.div>
           </div>
         </div>
@@ -181,34 +241,34 @@ export function LandingPage() {
         </svg>
       </section>
 
-      {/* PLATFORM STATISTICS strip (database/store-backed) */}
+      {/* PLATFORM STATISTICS strip — every metric links directly to its live view */}
       <section className="bg-[#6B0F1A] text-[#F8EFE6] py-10">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
-            <div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+            <Link to="/events?timeframe=upcoming" className="group rounded-xl py-2 hover:bg-[#F8EFE6]/8 transition-colors">
               <p className="font-editorial text-3xl sm:text-4xl font-bold tabular-nums text-[#F8EFE6]">
                 {stats?.publishedEvents ?? '—'}
               </p>
-              <p className="mt-1 text-xs sm:text-sm text-[#E7C9A9]">Published Events</p>
-            </div>
-            <div>
+              <p className="mt-1 text-xs sm:text-sm text-[#E7C9A9] group-hover:underline">Published Events</p>
+            </Link>
+            <Link to="/register" className="group rounded-xl py-2 hover:bg-[#F8EFE6]/8 transition-colors">
               <p className="font-editorial text-3xl sm:text-4xl font-bold tabular-nums text-[#F8EFE6]">
                 {stats?.registeredStudents ?? '—'}
               </p>
-              <p className="mt-1 text-xs sm:text-sm text-[#E7C9A9]">Registered Students</p>
-            </div>
-            <div>
+              <p className="mt-1 text-xs sm:text-sm text-[#E7C9A9] group-hover:underline">Registered Students</p>
+            </Link>
+            <Link to="/events?timeframe=past" className="group rounded-xl py-2 hover:bg-[#F8EFE6]/8 transition-colors">
               <p className="font-editorial text-3xl sm:text-4xl font-bold tabular-nums text-[#F8EFE6]">
                 {stats?.completedEvents ?? '—'}
               </p>
-              <p className="mt-1 text-xs sm:text-sm text-[#E7C9A9]">Completed Events</p>
-            </div>
-            <div>
+              <p className="mt-1 text-xs sm:text-sm text-[#E7C9A9] group-hover:underline">Completed Events</p>
+            </Link>
+            <Link to="/verify" className="group rounded-xl py-2 hover:bg-[#F8EFE6]/8 transition-colors">
               <p className="font-editorial text-3xl sm:text-4xl font-bold tabular-nums text-[#F8EFE6]">
                 {stats?.certificatesIssued ?? '—'}
               </p>
-              <p className="mt-1 text-xs sm:text-sm text-[#E7C9A9]">Certificates Issued</p>
-            </div>
+              <p className="mt-1 text-xs sm:text-sm text-[#E7C9A9] group-hover:underline">Certificates Issued</p>
+            </Link>
           </div>
           {stats?.isDemoData && (
             <p className="mt-5 text-center text-[11px] text-[#F8EFE6]/65">
@@ -218,70 +278,218 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* UPCOMING EVENTS with category filter tabs */}
+      {/* LUMA-STYLE EVENT FEED (Timeline / Grid + Upcoming / Past) */}
       <section className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div>
             <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-ink">
-              Upcoming Student Events
+              {timeframe === 'upcoming' ? 'Upcoming Student Events' : 'Past Student Events'}
             </h2>
             <p className="mt-2 text-sm sm:text-base text-ink-secondary">
-              Workshops, hackathons, seminars, cultural club showcases, and career fairs curated across campus.
+              Browse every campus event chronologically, reserve a QR pass, or explore past sessions.
             </p>
           </div>
-          <Link
-            to="/events"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6B0F1A] dark:text-[#E7C9A9] hover:gap-2.5 transition-all whitespace-nowrap shrink-0"
-          >
-            View All Events <ArrowRight className="w-4 h-4" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="inline-flex rounded-lg border border-hairline bg-surface p-1">
+              <button
+                type="button"
+                onClick={() => setTimeframe('upcoming')}
+                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                  timeframe === 'upcoming' ? 'bg-[#6B0F1A] text-[#F8EFE6]' : 'text-ink-secondary hover:text-ink'
+                }`}
+              >
+                Upcoming ({publishedEvents.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setTimeframe('past')}
+                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                  timeframe === 'past' ? 'bg-[#6B0F1A] text-[#F8EFE6]' : 'text-ink-secondary hover:text-ink'
+                }`}
+              >
+                Past ({pastEvents.length})
+              </button>
+            </div>
+            <div className="inline-flex rounded-lg border border-hairline bg-surface p-1">
+              <button
+                type="button"
+                onClick={() => setFeedView('timeline')}
+                aria-label="Timeline view"
+                className={`p-1.5 rounded-md transition-colors ${
+                  feedView === 'timeline' ? 'bg-[#6B0F1A] text-[#F8EFE6]' : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                <List className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setFeedView('grid')}
+                aria-label="Grid view"
+                className={`p-1.5 rounded-md transition-colors ${
+                  feedView === 'grid' ? 'bg-[#6B0F1A] text-[#F8EFE6]' : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                <LayoutGrid className="w-4 h-4" />
+              </button>
+            </div>
+            <Link
+              to={`/events?timeframe=${timeframe}`}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6B0F1A] dark:text-[#E7C9A9] hover:gap-2.5 transition-all whitespace-nowrap shrink-0"
+            >
+              View All <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
 
-        {/* Interactive filter control buttons */}
+        {/* Category filter tabs with live counts */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-8">
           <button
             type="button"
             onClick={() => setActiveCategory('all')}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums ${
               activeCategory === 'all'
                 ? 'bg-[#6B0F1A] text-[#F8EFE6]'
                 : 'bg-surface border border-hairline text-ink-secondary hover:text-ink'
             }`}
           >
-            All Categories
+            All Categories · {timeframeEvents.length}
           </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setActiveCategory(cat.id)}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                activeCategory === cat.id
-                  ? 'bg-[#6B0F1A] text-[#F8EFE6]'
-                  : 'bg-surface border border-hairline text-ink-secondary hover:text-ink'
-              }`}
-            >
-              {cat.name}
-            </button>
-          ))}
+          {categories.map((cat) => {
+            const count = timeframeEvents.filter((e) => e.categoryId === cat.id).length;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveCategory(cat.id)}
+                className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                  activeCategory === cat.id
+                    ? 'bg-[#6B0F1A] text-[#F8EFE6]'
+                    : 'bg-surface border border-hairline text-ink-secondary hover:text-ink'
+                }`}
+              >
+                {cat.name} · {count}
+              </button>
+            );
+          })}
         </div>
 
         {loading ? (
           <CardGridSkeleton count={3} />
-        ) : upcomingEvents.length === 0 ? (
+        ) : visibleEvents.length === 0 ? (
           <div className="rounded-xl border border-hairline bg-surface p-12 text-center">
-            <p className="font-editorial text-xl text-ink">No upcoming events in this category</p>
+            <p className="font-editorial text-xl text-ink">No {timeframe} events in this category</p>
             <button
               type="button"
-              onClick={() => setActiveCategory('all')}
+              onClick={() => {
+                setActiveCategory('all');
+                setTimeframe(timeframe === 'upcoming' ? 'past' : 'upcoming');
+              }}
               className="mt-4 rounded-lg bg-[#6B0F1A] px-4 py-2 text-xs font-semibold text-[#F8EFE6]"
             >
-              Show All Events
+              Browse {timeframe === 'upcoming' ? 'Past' : 'Upcoming'} Events
             </button>
+          </div>
+        ) : feedView === 'timeline' ? (
+          <div className="space-y-8">
+            {groupedByDate.map((group) => (
+              <div key={group.dateKey} className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8">
+                {/* Date rail */}
+                <div className="md:col-span-3 md:text-right md:pr-4 md:pt-1 flex md:flex-col items-baseline gap-2 md:gap-0.5 tabular-nums">
+                  <p className="font-editorial text-xl font-bold text-ink">{group.dateLabel}</p>
+                  <p className="text-xs font-medium text-ink-muted">{group.weekday}</p>
+                </div>
+                {/* Event cards along hairline rail */}
+                <div className="md:col-span-9 space-y-4 md:border-l md:border-hairline md:pl-8 relative">
+                  <span
+                    aria-hidden="true"
+                    className="hidden md:block absolute -left-[5px] top-3 w-2.5 h-2.5 rounded-full bg-[#6B0F1A] dark:bg-[#D17B8F] ring-4 ring-[var(--bg-canvas)]"
+                  />
+                  {group.items.map((ev) => {
+                    const remaining = ev.remainingSeats ?? ev.capacity;
+                    return (
+                      <article
+                        key={ev.id}
+                        className="group flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 rounded-2xl border border-hairline bg-surface p-4 sm:p-5 transition-all hover:border-strong"
+                      >
+                        <div className="flex-1 min-w-0 space-y-2">
+                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs tabular-nums">
+                            <span className="font-semibold text-[#6B0F1A] dark:text-[#E5B2BE]">
+                              {formatTime(ev.startAt)}
+                            </span>
+                            <span className="text-ink-muted" aria-hidden="true">·</span>
+                            <Link
+                              to={`/events?category=${ev.categoryId}`}
+                              className="text-ink-secondary hover:text-[#6B0F1A] dark:hover:text-[#E7C9A9] hover:underline"
+                            >
+                              {ev.categoryName}
+                            </Link>
+                            <span className="text-ink-muted" aria-hidden="true">·</span>
+                            <span className="text-ink-muted">
+                              {ev.isPaid ? `₹${ev.priceInr}` : 'Free'}
+                            </span>
+                          </div>
+
+                          <Link to={`/events/${ev.id}`} className="block">
+                            <h3 className="font-editorial text-xl sm:text-2xl font-bold text-ink leading-snug group-hover:text-[#6B0F1A] dark:group-hover:text-[#E5B2BE] transition-colors">
+                              {ev.title}
+                            </h3>
+                          </Link>
+
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-secondary">
+                            <Link
+                              to={`/events?q=${encodeURIComponent(ev.organizer)}`}
+                              className="hover:text-ink hover:underline"
+                            >
+                              By {ev.organizer}
+                            </Link>
+                            <span className="inline-flex items-center gap-1.5">
+                              <MapPin className="w-3.5 h-3.5 text-[#AD586C] shrink-0" />
+                              {ev.venue}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 tabular-nums">
+                              <Users className="w-3.5 h-3.5 text-[#9D764F] dark:text-[#E7C9A9] shrink-0" />
+                              {ev.status === 'completed'
+                                ? 'Completed'
+                                : remaining === 0
+                                  ? ev.waitlistEnabled
+                                    ? 'Waitlist open'
+                                    : 'Full'
+                                  : `${remaining} seats left`}
+                            </span>
+                          </div>
+
+                          <div className="pt-1">
+                            <Link
+                              to={`/events/${ev.id}`}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#6B0F1A] px-3.5 py-1.5 text-xs font-semibold text-[#F8EFE6] hover:bg-[#530A13] transition-colors"
+                            >
+                              {ev.status === 'completed' ? 'View Recap' : remaining === 0 && ev.waitlistEnabled ? 'Join Waitlist' : 'Register'}
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                          </div>
+                        </div>
+
+                        <Link
+                          to={`/events/${ev.id}`}
+                          className="w-full sm:w-40 md:w-44 aspect-[16/10] sm:aspect-square rounded-xl overflow-hidden border border-hairline shrink-0 bg-surface-muted block"
+                        >
+                          <img
+                            src={ev.coverImageUrl || MEDIA_ASSETS.eventAiWorkshop}
+                            alt={ev.title}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        </Link>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {upcomingEvents.slice(0, 6).map((ev) => (
+            {visibleEvents.map((ev) => (
               <EventCard key={ev.id} event={ev} to={`/events/${ev.id}`} />
             ))}
           </div>
@@ -352,20 +560,40 @@ export function LandingPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {categories.map((cat) => {
             const Icon = getCatIcon(cat.slug);
+            const catEvents = events.filter((e) => e.categoryId === cat.id);
+            const nextEv = catEvents.find((e) => e.status === 'published') || catEvents[0];
             return (
-              <Link
+              <div
                 key={cat.id}
-                to={`/events?category=${cat.id}`}
-                className="group rounded-xl border border-hairline bg-surface p-6 transition-colors hover:border-[#6B0F1A]/50 dark:hover:border-[#E7C9A9]/50"
+                className="group flex flex-col rounded-xl border border-hairline bg-surface p-6 transition-colors hover:border-[#6B0F1A]/50 dark:hover:border-[#E7C9A9]/50"
               >
-                <div className="w-11 h-11 rounded-lg bg-[#FAF0F1] dark:bg-[#181818] text-[#6B0F1A] dark:text-[#E7C9A9] flex items-center justify-center">
-                  <Icon className="w-5 h-5" />
+                <div className="flex items-center justify-between gap-2">
+                  <Link
+                    to={`/events?category=${cat.id}`}
+                    className="w-11 h-11 rounded-lg bg-[#FAF0F1] dark:bg-[#181818] text-[#6B0F1A] dark:text-[#E7C9A9] flex items-center justify-center"
+                  >
+                    <Icon className="w-5 h-5" />
+                  </Link>
+                  <span className="text-xs font-semibold text-ink-muted tabular-nums">
+                    {catEvents.length} {catEvents.length === 1 ? 'event' : 'events'}
+                  </span>
                 </div>
-                <h3 className="mt-4 font-editorial text-xl font-semibold text-ink group-hover:text-[#6B0F1A] dark:group-hover:text-[#E5B2BE] transition-colors">
-                  {cat.name}
-                </h3>
-                <p className="mt-1.5 text-sm text-ink-secondary leading-relaxed">{cat.description}</p>
-              </Link>
+                <Link to={`/events?category=${cat.id}`} className="mt-4 block">
+                  <h3 className="font-editorial text-xl font-semibold text-ink group-hover:text-[#6B0F1A] dark:group-hover:text-[#E5B2BE] transition-colors">
+                    {cat.name}
+                  </h3>
+                  <p className="mt-1.5 text-sm text-ink-secondary leading-relaxed">{cat.description}</p>
+                </Link>
+                {nextEv && (
+                  <Link
+                    to={`/events/${nextEv.id}`}
+                    className="mt-auto pt-4 border-t border-hairline flex items-center justify-between gap-2 text-xs font-semibold text-[#6B0F1A] dark:text-[#E7C9A9] hover:underline"
+                  >
+                    <span className="truncate">{nextEv.title}</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </Link>
+                )}
+              </div>
             );
           })}
         </div>
@@ -385,23 +613,38 @@ export function LandingPage() {
                 num: '01',
                 title: 'Discover an Event',
                 desc: 'Browse upcoming workshops, seminars, hackathons, cultural club events, and career fairs filtered by department and schedule.',
+                to: '/events',
+                cta: 'Browse Events',
               },
               {
                 num: '02',
                 title: 'Register & Get Your QR Pass',
                 desc: 'Secure your seat atomically with zero overbooking and receive an instant digital pass for venue check-in.',
+                to: '/register',
+                cta: 'Create Account',
               },
               {
                 num: '03',
                 title: 'Attend & Earn Recognition',
                 desc: 'Have your attendance verified at check-in and download verifiable completion certificates anytime.',
+                to: '/verify',
+                cta: 'Verify Certificate',
               },
             ].map((step) => (
-              <div key={step.num} className="rounded-xl border border-hairline bg-surface p-6">
+              <Link
+                key={step.num}
+                to={step.to}
+                className="group flex flex-col rounded-xl border border-hairline bg-surface p-6 transition-colors hover:border-[#6B0F1A]/50 dark:hover:border-[#E7C9A9]/50"
+              >
                 <p className="font-editorial text-3xl font-bold text-[#D17B8F] tabular-nums">{step.num}</p>
-                <h3 className="mt-3 font-editorial text-xl font-semibold text-ink">{step.title}</h3>
+                <h3 className="mt-3 font-editorial text-xl font-semibold text-ink group-hover:text-[#6B0F1A] dark:group-hover:text-[#E5B2BE] transition-colors">
+                  {step.title}
+                </h3>
                 <p className="mt-2 text-sm text-ink-secondary leading-relaxed">{step.desc}</p>
-              </div>
+                <span className="mt-auto pt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#6B0F1A] dark:text-[#E7C9A9]">
+                  {step.cta} <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </Link>
             ))}
           </div>
         </div>
@@ -416,20 +659,26 @@ export function LandingPage() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {[
-            { icon: Compass, title: 'Discover Student Events', desc: 'Replace scattered spreadsheets and group messages with a single verified campus catalog.' },
-            { icon: Award, title: 'Track Progress & Earn Certificates', desc: 'QR-verified attendance unlocks formal certificates with public verification.' },
-            { icon: Users, title: 'Connect with Peers & Clubs', desc: 'Meet faculty mentors, club leaders, and fellow students across every department.' },
-            { icon: Ticket, title: 'Plan Your Campus Journey', desc: 'Export events to your calendar and track preparation inside the event planner.' },
+            { icon: Compass, title: 'Discover Student Events', desc: 'Replace scattered spreadsheets and group messages with a single verified campus catalog.', to: '/events' },
+            { icon: Award, title: 'Track Progress & Earn Certificates', desc: 'QR-verified attendance unlocks formal certificates with public verification.', to: '/verify' },
+            { icon: Users, title: 'Connect with Peers & Clubs', desc: 'Meet faculty mentors, club leaders, and fellow students across every department.', to: '/events?category=cat_study' },
+            { icon: Ticket, title: 'Plan Your Campus Journey', desc: 'Export events to your calendar and track preparation inside the event planner.', to: '/calendar' },
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="rounded-xl border border-hairline bg-surface-soft p-6 text-center">
+              <Link
+                key={item.title}
+                to={item.to}
+                className="group rounded-xl border border-hairline bg-surface-soft p-6 text-center transition-colors hover:border-[#6B0F1A]/50 dark:hover:border-[#E7C9A9]/50"
+              >
                 <div className="mx-auto w-12 h-12 rounded-xl bg-[#FAF0F1] dark:bg-[#181818] text-[#6B0F1A] dark:text-[#E7C9A9] flex items-center justify-center">
                   <Icon className="w-6 h-6" />
                 </div>
-                <h3 className="mt-4 font-sans text-sm font-bold text-ink leading-snug">{item.title}</h3>
+                <h3 className="mt-4 font-sans text-sm font-bold text-ink leading-snug group-hover:text-[#6B0F1A] dark:group-hover:text-[#E5B2BE] transition-colors">
+                  {item.title}
+                </h3>
                 <p className="mt-2 text-xs text-ink-secondary leading-relaxed">{item.desc}</p>
-              </div>
+              </Link>
             );
           })}
         </div>
@@ -460,12 +709,12 @@ export function LandingPage() {
               </Link>
             </div>
           </div>
-          <div className="w-full lg:w-[440px] divide-y divide-hairline border border-hairline rounded-xl bg-surface-soft overflow-hidden">
-            {events.filter((e) => e.status === 'published').slice(0, 3).map((ev) => (
+          <div className="w-full lg:w-[460px] divide-y divide-hairline border border-hairline rounded-xl bg-surface-soft overflow-hidden">
+            {publishedEvents.slice(0, 5).map((ev) => (
               <Link
                 key={ev.id}
                 to={`/events/${ev.id}`}
-                className="flex items-center gap-4 px-5 py-4 hover:bg-surface-muted transition-colors"
+                className="flex items-center gap-4 px-5 py-3.5 hover:bg-surface-muted transition-colors"
               >
                 <div className="w-12 text-center shrink-0">
                   <p className="text-[11px] font-semibold text-[#AD586C]">

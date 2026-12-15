@@ -9,7 +9,7 @@ import { apiRequest } from '../lib/api.ts';
 import type { AcademicEvent, EventCategory } from '../types.ts';
 
 export function ExploreEventsPage({ inPortal = false }: { inPortal?: boolean }) {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
   const { showToast } = useToast();
 
@@ -21,18 +21,39 @@ export function ExploreEventsPage({ inPortal = false }: { inPortal?: boolean }) 
 
   const [search, setSearch] = useState(searchParams.get('q') || '');
   const [category, setCategory] = useState(searchParams.get('category') || 'all');
-  const [department, setDepartment] = useState('all');
-  const [mode, setMode] = useState('all');
-  const [pricing, setPricing] = useState('all');
-  const [onlyAvailable, setOnlyAvailable] = useState(false);
-  const [sort, setSort] = useState<'upcoming' | 'newest'>('upcoming');
+  const [department, setDepartment] = useState(searchParams.get('department') || 'all');
+  const [mode, setMode] = useState(searchParams.get('mode') || 'all');
+  const [pricing, setPricing] = useState(searchParams.get('pricing') || 'all');
+  const [timeframe, setTimeframe] = useState<'all' | 'upcoming' | 'past'>(() => {
+    const tf = searchParams.get('timeframe');
+    return tf === 'upcoming' || tf === 'past' ? tf : 'all';
+  });
+  const [onlyAvailable, setOnlyAvailable] = useState(searchParams.get('available') === 'true');
+  const [sort, setSort] = useState<'upcoming' | 'newest'>(
+    searchParams.get('sort') === 'newest' ? 'newest' : 'upcoming',
+  );
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const [page, setPage] = useState(1);
   const perPage = 6;
 
   useEffect(() => {
     setSearch(searchParams.get('q') || '');
+    setCategory(searchParams.get('category') || 'all');
+    setDepartment(searchParams.get('department') || 'all');
+    setMode(searchParams.get('mode') || 'all');
+    setPricing(searchParams.get('pricing') || 'all');
+    const tf = searchParams.get('timeframe');
+    setTimeframe(tf === 'upcoming' || tf === 'past' ? tf : 'all');
+    setOnlyAvailable(searchParams.get('available') === 'true');
+    setSort(searchParams.get('sort') === 'newest' ? 'newest' : 'upcoming');
   }, [searchParams]);
+
+  const updateQueryParam = (key: string, value: string, defaultVal: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (!value || value === defaultVal) next.delete(key);
+    else next.set(key, value);
+    setSearchParams(next, { replace: true });
+  };
 
   const fetchEvents = useCallback(async () => {
     setLoading(true);
@@ -100,10 +121,20 @@ export function ExploreEventsPage({ inPortal = false }: { inPortal?: boolean }) 
     }
   };
 
-  const totalPages = Math.max(1, Math.ceil(events.length / perPage));
+  const filteredEvents = useMemo(() => {
+    if (timeframe === 'upcoming') return events.filter((e) => e.status === 'published');
+    if (timeframe === 'past') {
+      return [...events]
+        .filter((e) => e.status === 'completed')
+        .sort((a, b) => new Date(b.startAt).getTime() - new Date(a.startAt).getTime());
+    }
+    return events;
+  }, [events, timeframe]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredEvents.length / perPage));
   const pagedEvents = useMemo(
-    () => events.slice((page - 1) * perPage, page * perPage),
-    [events, page],
+    () => filteredEvents.slice((page - 1) * perPage, page * perPage),
+    [filteredEvents, page],
   );
 
   const detailPrefix = inPortal ? '/student/events' : '/events';
@@ -152,7 +183,10 @@ export function ExploreEventsPage({ inPortal = false }: { inPortal?: boolean }) 
           </div>
           <select
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              updateQueryParam('category', e.target.value, 'all');
+            }}
             aria-label="Filter by category"
             className="md:col-span-2 rounded-lg border border-hairline bg-surface-soft px-3 py-2 text-sm text-ink focus:border-[#6B0F1A] focus:outline-none"
           >
@@ -163,7 +197,10 @@ export function ExploreEventsPage({ inPortal = false }: { inPortal?: boolean }) 
           </select>
           <select
             value={department}
-            onChange={(e) => setDepartment(e.target.value)}
+            onChange={(e) => {
+              setDepartment(e.target.value);
+              updateQueryParam('department', e.target.value, 'all');
+            }}
             aria-label="Filter by department"
             className="md:col-span-2 rounded-lg border border-hairline bg-surface-soft px-3 py-2 text-sm text-ink focus:border-[#6B0F1A] focus:outline-none"
           >
@@ -174,7 +211,10 @@ export function ExploreEventsPage({ inPortal = false }: { inPortal?: boolean }) 
           </select>
           <select
             value={mode}
-            onChange={(e) => setMode(e.target.value)}
+            onChange={(e) => {
+              setMode(e.target.value);
+              updateQueryParam('mode', e.target.value, 'all');
+            }}
             aria-label="Filter by mode"
             className="md:col-span-2 rounded-lg border border-hairline bg-surface-soft px-3 py-2 text-sm text-ink focus:border-[#6B0F1A] focus:outline-none"
           >
@@ -185,7 +225,11 @@ export function ExploreEventsPage({ inPortal = false }: { inPortal?: boolean }) 
           </select>
           <select
             value={sort}
-            onChange={(e) => setSort(e.target.value as 'upcoming' | 'newest')}
+            onChange={(e) => {
+              const val = e.target.value as 'upcoming' | 'newest';
+              setSort(val);
+              updateQueryParam('sort', val, 'upcoming');
+            }}
             aria-label="Sort events"
             className="md:col-span-2 rounded-lg border border-hairline bg-surface-soft px-3 py-2 text-sm text-ink focus:border-[#6B0F1A] focus:outline-none"
           >
@@ -196,11 +240,34 @@ export function ExploreEventsPage({ inPortal = false }: { inPortal?: boolean }) 
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-hairline text-xs">
           <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-1 rounded-md border border-hairline bg-surface-soft p-0.5">
+              {(['all', 'upcoming', 'past'] as const).map((tf) => (
+                <button
+                  key={tf}
+                  type="button"
+                  onClick={() => {
+                    setTimeframe(tf);
+                    setPage(1);
+                    updateQueryParam('timeframe', tf, 'all');
+                  }}
+                  className={`px-2.5 py-1 rounded font-semibold capitalize transition-colors ${
+                    timeframe === tf
+                      ? 'bg-[#6B0F1A] text-[#F8EFE6]'
+                      : 'text-ink-secondary hover:text-ink'
+                  }`}
+                >
+                  {tf === 'all' ? 'All Events' : tf}
+                </button>
+              ))}
+            </div>
             <label className="inline-flex items-center gap-2 text-ink-secondary cursor-pointer">
               <input
                 type="checkbox"
                 checked={onlyAvailable}
-                onChange={(e) => setOnlyAvailable(e.target.checked)}
+                onChange={(e) => {
+                  setOnlyAvailable(e.target.checked);
+                  updateQueryParam('available', e.target.checked ? 'true' : '', '');
+                }}
                 className="accent-[#6B0F1A] rounded"
               />
               Seats available only
@@ -210,7 +277,10 @@ export function ExploreEventsPage({ inPortal = false }: { inPortal?: boolean }) 
                 <button
                   key={p}
                   type="button"
-                  onClick={() => setPricing(p)}
+                  onClick={() => {
+                    setPricing(p);
+                    updateQueryParam('pricing', p, 'all');
+                  }}
                   className={`px-2.5 py-1 rounded-md font-medium capitalize transition-colors ${
                     pricing === p
                       ? 'bg-[#6B0F1A] text-[#F8EFE6]'
@@ -223,7 +293,7 @@ export function ExploreEventsPage({ inPortal = false }: { inPortal?: boolean }) 
             </div>
           </div>
           <p className="text-ink-muted tabular-nums">
-            Showing {events.length} {events.length === 1 ? 'event' : 'events'}
+            Showing {filteredEvents.length} {filteredEvents.length === 1 ? 'event' : 'events'}
           </p>
         </div>
       </div>
@@ -245,7 +315,9 @@ export function ExploreEventsPage({ inPortal = false }: { inPortal?: boolean }) 
               setDepartment('all');
               setMode('all');
               setPricing('all');
+              setTimeframe('all');
               setOnlyAvailable(false);
+              setSearchParams({}, { replace: true });
             }}
             className="mt-4 rounded-lg bg-[#6B0F1A] px-4 py-2 text-xs font-semibold text-[#F8EFE6]"
           >

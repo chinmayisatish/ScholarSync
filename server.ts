@@ -457,6 +457,7 @@ async function createApp(): Promise<express.Express> {
       verified: cert.status === 'issued',
       certificate: {
         certificateCode: cert.certificateCode,
+        eventId: cert.eventId,
         studentName: cert.studentName,
         studentId: cert.studentId,
         eventTitle: cert.eventTitle,

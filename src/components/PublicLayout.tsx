@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useTheme } from '../context/ThemeContext.tsx';
+import { apiRequest } from '../lib/api.ts';
+import type { AcademicEvent } from '../types.ts';
 import { ScholarSyncLogo } from './ScholarSyncLogo.tsx';
 
 const NAV_LINKS = [
@@ -18,6 +20,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [footerEvents, setFooterEvents] = useState<AcademicEvent[]>([]);
   const location = useLocation();
 
   useEffect(() => {
@@ -28,6 +31,12 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
     const onScroll = () => setScrolled(window.scrollY > 18);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    apiRequest<{ events: AcademicEvent[] }>('/api/events?sort=upcoming')
+      .then((res) => setFooterEvents(res.events.filter((e) => e.status === 'published').slice(0, 5)))
+      .catch(() => {});
   }, []);
 
   const dashboardHref = user?.role === 'admin' ? '/admin' : '/student';
@@ -198,7 +207,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       {/* Burgundy Academic Footer matching reference showcase */}
       <footer className="bg-[#460911] text-[#F8EFE6] mt-auto no-print">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-14">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10">
             <div className="space-y-3">
               <ScholarSyncLogo variant="dark" compact />
               <p className="font-editorial italic text-sm text-[#E7C9A9]">
@@ -207,6 +216,27 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
               <p className="text-xs text-[#F8EFE6]/75 leading-relaxed max-w-xs">
                 Centralized student event management connecting students, campus clubs, faculty organizers, and verified achievements.
               </p>
+            </div>
+
+            <div>
+              <h3 className="font-sans text-sm font-semibold text-[#E7C9A9] mb-3.5">Main Events</h3>
+              <ul className="space-y-2 text-sm text-[#F8EFE6]/80">
+                {footerEvents.length > 0 ? (
+                  footerEvents.map((ev) => (
+                    <li key={ev.id}>
+                      <Link to={`/events/${ev.id}`} className="hover:text-[#E7C9A9] transition-colors line-clamp-1">
+                        {ev.title}
+                      </Link>
+                    </li>
+                  ))
+                ) : (
+                  <li>
+                    <Link to="/events" className="hover:text-[#E7C9A9] transition-colors">
+                      Browse All Events
+                    </Link>
+                  </li>
+                )}
+              </ul>
             </div>
 
             <div>

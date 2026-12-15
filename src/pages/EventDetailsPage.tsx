@@ -16,6 +16,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
+import { EventCard } from '../components/EventCard.tsx';
 import { EventCover } from '../components/EventCover.tsx';
 import { PageSkeleton } from '../components/LoadingSkeleton.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
@@ -33,6 +34,7 @@ export function EventDetailsPage({ inPortal = false }: { inPortal?: boolean }) {
   const navigate = useNavigate();
 
   const [event, setEvent] = useState<AcademicEvent | null>(null);
+  const [relatedEvents, setRelatedEvents] = useState<AcademicEvent[]>([]);
   const [registration, setRegistration] = useState<RegistrationRecord | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -44,17 +46,34 @@ export function EventDetailsPage({ inPortal = false }: { inPortal?: boolean }) {
     if (!id) return;
     setLoading(true);
     try {
-      const res = await apiRequest<{
-        event: AcademicEvent;
-        registration: RegistrationRecord | null;
-        isSaved: boolean;
-      }>(`/api/events/${id}`);
+      const [res, allRes] = await Promise.all([
+        apiRequest<{
+          event: AcademicEvent;
+          registration: RegistrationRecord | null;
+          isSaved: boolean;
+        }>(`/api/events/${id}`),
+        apiRequest<{ events: AcademicEvent[] }>('/api/events?sort=upcoming').catch(() => ({ events: [] as AcademicEvent[] })),
+      ]);
       setEvent(res.event);
       setRegistration(res.registration);
       setIsSaved(res.isSaved);
+      const others = allRes.events.filter((e) => e.id !== res.event.id);
+      const scored = [...others].sort((a, b) => {
+        const aScore =
+          (a.categoryId === res.event.categoryId ? 2 : 0) +
+          (a.department === res.event.department ? 1 : 0) +
+          (a.status === 'published' ? 2 : 0);
+        const bScore =
+          (b.categoryId === res.event.categoryId ? 2 : 0) +
+          (b.department === res.event.department ? 1 : 0) +
+          (b.status === 'published' ? 2 : 0);
+        return bScore - aScore;
+      });
+      setRelatedEvents(scored.slice(0, 3));
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Unable to load event details.', 'error');
       setEvent(null);
+      setRelatedEvents([]);
     } finally {
       setLoading(false);
     }
@@ -189,7 +208,19 @@ export function EventDetailsPage({ inPortal = false }: { inPortal?: boolean }) {
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
             <div className="space-y-3 flex-1 min-w-0">
               <p className="text-xs font-semibold text-[#8C4152] dark:text-[#E5B2BE]">
-                {event.categoryName} <span aria-hidden="true">·</span> {event.department}{' '}
+                <Link
+                  to={`${inPortal ? '/student/events' : '/events'}?category=${event.categoryId}`}
+                  className="hover:underline"
+                >
+                  {event.categoryName}
+                </Link>{' '}
+                <span aria-hidden="true">·</span>{' '}
+                <Link
+                  to={`${inPortal ? '/student/events' : '/events'}?department=${encodeURIComponent(event.department)}`}
+                  className="hover:underline"
+                >
+                  {event.department}
+                </Link>{' '}
                 <span aria-hidden="true">·</span> {formatEventStatusLabel(event.status)}
                 {event.isPaid ? ` · ₹${event.priceInr}` : ' · Free'}
               </p>
@@ -402,8 +433,24 @@ export function EventDetailsPage({ inPortal = false }: { inPortal?: boolean }) {
               <div className="lg:col-span-4 space-y-4 rounded-xl border border-hairline bg-surface-soft p-5 h-fit">
                 <h3 className="font-editorial text-lg font-semibold text-ink">Organizer Details</h3>
                 <div className="text-sm space-y-2 text-ink-secondary">
-                  <p><span className="text-ink-muted">Host:</span> <span className="font-medium text-ink">{event.organizer}</span></p>
-                  <p><span className="text-ink-muted">Department:</span> <span className="font-medium text-ink">{event.department}</span></p>
+                  <p>
+                    <span className="text-ink-muted">Host:</span>{' '}
+                    <Link
+                      to={`${inPortal ? '/student/events' : '/events'}?q=${encodeURIComponent(event.organizer)}`}
+                      className="font-medium text-ink hover:text-[#6B0F1A] dark:hover:text-[#E7C9A9] hover:underline"
+                    >
+                      {event.organizer}
+                    </Link>
+                  </p>
+                  <p>
+                    <span className="text-ink-muted">Department:</span>{' '}
+                    <Link
+                      to={`${inPortal ? '/student/events' : '/events'}?department=${encodeURIComponent(event.department)}`}
+                      className="font-medium text-ink hover:text-[#6B0F1A] dark:hover:text-[#E7C9A9] hover:underline"
+                    >
+                      {event.department}
+                    </Link>
+                  </p>
                   <p><span className="text-ink-muted">Mode:</span> <span className="font-medium text-ink capitalize">{event.eventMode}</span></p>
                   <p><span className="text-ink-muted">Certificate:</span> <span className="font-medium text-ink">{event.certificateEnabled ? 'Issued upon verified attendance' : 'Not issued for this session'}</span></p>
                 </div>
@@ -480,6 +527,32 @@ export function EventDetailsPage({ inPortal = false }: { inPortal?: boolean }) {
           )}
         </div>
       </article>
+
+      {relatedEvents.length > 0 && (
+        <section className="pt-4 space-y-5">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-ink">More Events to Explore</h2>
+              <p className="mt-1 text-sm text-ink-secondary">Upcoming and related campus sessions across ScholarSync.</p>
+            </div>
+            <Link
+              to={inPortal ? '/student/events' : '/events'}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6B0F1A] dark:text-[#E7C9A9] hover:gap-2.5 transition-all whitespace-nowrap shrink-0"
+            >
+              All Events <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {relatedEvents.map((ev) => (
+              <EventCard
+                key={ev.id}
+                event={ev}
+                to={`${inPortal ? '/student/events' : '/events'}/${ev.id}`}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       <ConfirmDialog
         open={cancelOpen}

@@ -139,7 +139,12 @@ export function AdminEventsPage() {
               filtered.map((ev) => (
                 <tr key={ev.id} className="hover:bg-surface-soft/60 transition-colors">
                   <td className="px-5 py-3.5">
-                    <p className="font-semibold text-ink">{ev.title}</p>
+                    <Link
+                      to={`/events/${ev.id}`}
+                      className="font-semibold text-ink hover:text-[#6B0F1A] dark:hover:text-[#E7C9A9] hover:underline"
+                    >
+                      {ev.title}
+                    </Link>
                     <p className="text-xs text-ink-muted">{ev.categoryName} · {ev.department}</p>
                   </td>
                   <td className="px-4 py-3.5 text-xs text-ink-secondary tabular-nums whitespace-nowrap">
