@@ -36,7 +36,10 @@ export interface DatabaseState {
   contactMessages: ContactMessage[];
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const IS_VERCEL = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
+const READ_DATA_DIR = path.resolve(process.cwd(), 'data');
+const READ_DATA_FILE = path.join(READ_DATA_DIR, 'store.json');
+const DATA_DIR = IS_VERCEL ? '/tmp/scholarsync-data' : READ_DATA_DIR;
 const DATA_FILE = path.join(DATA_DIR, 'store.json');
 
 export function hashPassword(password: string, existingSalt?: string): { hash: string; salt: string } {
@@ -1045,20 +1048,22 @@ let cachedState: DatabaseState | null = null;
 
 export function loadStore(): DatabaseState {
   if (cachedState) return cachedState;
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    if (fs.existsSync(DATA_FILE)) {
-      const raw = fs.readFileSync(DATA_FILE, 'utf-8');
-      const parsed = JSON.parse(raw) as DatabaseState;
-      if (parsed && Array.isArray(parsed.events) && Array.isArray(parsed.users)) {
-        cachedState = parsed;
-        return cachedState;
+  for (const candidateFile of [DATA_FILE, READ_DATA_FILE]) {
+    try {
+      if (fs.existsSync(candidateFile)) {
+        const raw = fs.readFileSync(candidateFile, 'utf-8');
+        const parsed = JSON.parse(raw) as DatabaseState;
+        if (parsed && Array.isArray(parsed.events) && Array.isArray(parsed.users)) {
+          cachedState = parsed;
+          if (candidateFile !== DATA_FILE) {
+            saveStore(cachedState);
+          }
+          return cachedState;
+        }
       }
+    } catch (err) {
+      console.error(`[ScholarSync Store] Failed to read store file (${candidateFile}):`, err);
     }
-  } catch (err) {
-    console.error('[ScholarSync Store] Failed to read store file, re-initializing demo data:', err);
   }
   cachedState = createInitialState();
   saveStore(cachedState);

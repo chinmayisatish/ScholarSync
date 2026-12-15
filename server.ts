@@ -20,8 +20,16 @@ import {
 import type { AcademicEvent, EventStatus, PlatformStats } from './src/types.ts';
 
 const PORT = Number(process.env.PORT || 3000);
+const IS_VERCEL = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
 const SESSION_COOKIE = 'scholarsync_session';
-const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const SESSION_SECRET =
+  process.env.SESSION_SECRET ||
+  (IS_VERCEL
+    ? crypto
+        .createHash('sha256')
+        .update(process.env.VERCEL_PROJECT_ID || process.env.VERCEL_URL || 'scholarsync-vercel-demo-secret')
+        .digest('hex')
+    : crypto.randomBytes(32).toString('hex'));
 
 interface FirebaseWebConfig {
   projectId?: string;
@@ -130,6 +138,7 @@ function setSessionCookie(res: Response, userId: string): void {
   res.cookie(SESSION_COOKIE, signSession(userId), {
     httpOnly: true,
     sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production' || IS_VERCEL,
     path: '/',
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
@@ -329,7 +338,7 @@ function slugify(text: string): string {
     .slice(0, 80);
 }
 
-async function createApp(): Promise<express.Express> {
+export async function createApp(): Promise<express.Express> {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
@@ -2621,28 +2630,32 @@ async function createApp(): Promise<express.Express> {
     res.status(500).json({ error: 'An unexpected server error occurred.' });
   });
 
-  // Frontend mounting (Vite middleware in dev, static dist in production)
-  const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(path.resolve(process.cwd(), 'dist'));
-  if (isProd) {
-    const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
-    });
-  } else {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  }
+  // Frontend mounting (Vite middleware in dev, static dist in production; Vercel serves dist via CDN)
+  if (!IS_VERCEL) {
+    const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(path.resolve(process.cwd(), 'dist'));
+    if (isProd) {
+      const distDir = path.resolve(process.cwd(), 'dist');
+      app.use(express.static(distDir));
+      app.get('*', (_req, res) => {
+        res.sendFile(path.join(distDir, 'index.html'));
+      });
+    } else {
+      const { createServer: createViteServer } = await import('vite');
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`ScholarSync server listening on http://localhost:${PORT}`);
-  });
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`ScholarSync server listening on http://localhost:${PORT}`);
+    });
+  }
 
   return app;
 }
 
-createApp();
+if (!IS_VERCEL) {
+  createApp();
+}
