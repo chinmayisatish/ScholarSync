@@ -14,6 +14,7 @@ import type {
   StudyTask,
   UserProfile,
 } from '../src/types.ts';
+import { persistStateToSupabase } from './supabaseDb.ts';
 
 export interface StoredUser extends UserProfile {
   passwordHash: string;
@@ -1070,8 +1071,7 @@ export function loadStore(): DatabaseState {
   return cachedState;
 }
 
-export function saveStore(state: DatabaseState): void {
-  cachedState = state;
+function writeLocalStoreFile(state: DatabaseState): void {
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -1080,6 +1080,17 @@ export function saveStore(state: DatabaseState): void {
   } catch (err) {
     console.error('[ScholarSync Store] Failed to persist store file:', err);
   }
+}
+
+export function setStateFromExternal(state: DatabaseState): void {
+  cachedState = state;
+  writeLocalStoreFile(state);
+}
+
+export function saveStore(state: DatabaseState): void {
+  cachedState = state;
+  writeLocalStoreFile(state);
+  persistStateToSupabase(state);
 }
 
 export function enrichEvent(
